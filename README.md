@@ -1,72 +1,33 @@
 # autoresearch
 
-[简体中文](README.zh-CN.md) · [Research record](docs/2026-11-27-evidence.md) · [Runnable check](checks/ds003420/README.md)
+[简体中文](README.zh-CN.md) · [Architecture and design history](docs/architecture.md) · [EEG studies and reproducible checks](docs/2026-11-27-evidence.md)
 
-autoresearch is a multi-agent EEG research project I maintain. I want to understand what a decoder learns from the electrical activity recorded at the scalp, and how to assess the scientific decisions we delegate to agents. The agents work with public datasets. They check prior studies, write down predictions, implement and run analyses, and hand the evidence to a reviewer who did not perform the work.
+I started autoresearch to ask **how far AI can take a research project on its own when given a field, resources and clear limits**. EEG and brain–computer interfaces are my testing ground. I maintain the system, set its scope and decide where to invest. The agents proposed the specific research ideas, including the algorithms tried on Hinss2021, the BCI evidence audits and the auditory-imagery study.
 
-The project began with a practical question. Can a decoder still recognize mental workload when someone puts the electrode cap back on another day? On Hinss2021, an agent searched nine participants' recordings. It tried calibrating frequency bands separately, changing classifiers, and combining predictions from shorter crops within a time window. After six rounds, the selected method was evaluated once on six participants held out of the search. It beat the resting-state calibration baseline by **2.6 percentage points** in balanced accuracy (recall averaged across workload classes), and by **5.7 points** with muscle artifacts suppressed.
+The first milestone was to get one study all the way through. A negative or inconclusive result would count. The first formal run produced an algorithm, a held-out evaluation and a manuscript draft. It also exposed a gap between passing a test and understanding what the test established. Later iterations gave the agents responsibility for choosing questions, checking interpretations, resuming work across weeks and deciding when to stop.
 
-A later check of the search group's raw recordings traced the calibration segment to the **end of the session**. Two electrode labels, FT8 and FT10, were also swapped. We kept the scores. The practical question remains open: would one minute of rest *before* the task give a new user the same benefit? Following that result back to its source became a second line of research in its own right.
+## How the architecture evolved
 
-## How a question becomes a study
+These six periods follow the project's historical accounting. Its sixth period ends at midday on November 21. Changes after that cutoff are described separately.
 
-| Stage | What the agents do | What determines the next step |
+| Period in 2026 | Question at the time | What changed in practice |
 |---|---|---|
-| Screen a question | Read prior work and inspect the released stimuli, labels, timing and splits. Write down two explanations the study could distinguish. | Has someone answered this already? What observation would separate the explanations? A question can close here if the data cannot distinguish them. |
-| Develop a test | Check events and labels on development participants. Run baselines and controls, and keep a record of failed attempts. | Identify which observations came from development data and which arose after inspecting the results. Decide whether a held-out test is warranted. |
-| Confirm and audit | Freeze the prediction, decision rule and evaluation before unblinding. Evaluate the sealed set once. An independent reviewer checks the result against the original rule and traces the interpretation back to the recordings. | Record support, contradiction or insufficient evidence. If a premise fails, record that too. The original prediction and its score remain available. |
+| **1 · Oct 19–23 · Connect the research workflow** | Could an existing AI scientist deliver a candidate to a real final evaluation on the local machine? | Sakana AI Scientist v3 ran in WSL and Docker. A circle-packing task exercised the separate evaluation process. Evaluation ran through, while manuscript generation repeatedly stalled. A custom EEG task contract followed, with baseline, crash and repeated-replay checks on the evaluator. |
+| **2 · Oct 24–30 · Complete a held-out study** | How can the agent revise an algorithm repeatedly and still have just one final test? | An outer driver added stage recovery, source review and pause handling. Approval was tied to the reviewed candidate. On Hinss2021 the agent searched six rounds on nine development participants, tested the selected candidate once on six held-out participants and wrote an internal draft. Three models separately sealed their own predictions beforehand. |
+| **3 · Oct 31–Nov 6 · Audit the scientific claim** | Once a score passes, what supports the interpretation in the paper? | A check of the raw recordings traced the calibration rest to the end of the session. The agents retained the score, narrowed the claim and proposed auditing evidence across public BCI datasets. The project began tracking EEG findings and agent judgments separately. Long jobs went to a persistent runner, with plans and journals carrying work between rounds. |
+| **4 · Nov 7–11 · Freeze protocols and replicate** | How should a multi-dataset study recover from a reader failure while preserving the first run? | A local Docker engine coordinated hourly, with computation and review assigned separately. The workload audit preserved its failed first run, repaired the reader before confirmation scores were inspected, refroze and reran. An independent implementation checked trial identities and fold assignments. The remote machine initially supplied a second opinion from a compact status report. |
+| **5 · Nov 12–19 · Delegate research decisions** | What would the agents choose if the maintainer stopped assigning one study at a time? | On November 13 the remote engine took responsibility for selecting, advancing and closing authorized studies. Local execution remained available. Questions progressed from paper screening to development checks to formal studies. Frozen historical decisions were replayed to assess judgment separately. The scale-up week covered 146–149 questions and opened zero new formal studies. |
+| **6 · Nov 20–21 · Change how the next experiment is chosen** | A queue can stay busy while rediscovering the same question under a new name. | Screening began sharing a duplicate index. Before advancing, agents recorded a prediction, an observation that would change their minds and a resource ceiling. After an interruption the coordinator reconciled original ticket IDs, input versions and receipts, leaving unknown outcomes unresolved. A scheduled coordinator round delivered materials from the revised workflow to real tickets. |
 
-The project tracks both **claims about EEG** and **decisions the agents made**. A drop in accuracy under a stricter split is a result about a decoder. Whether the agent anticipated the drop, or changed its explanation after seeing it, can only be assessed against what it wrote beforehand.
+**November 22–27 brought a further change.** The maintainer narrowed new scientific work to the agent-proposed auditory-imagery study and stopped new broad screening. Parallel work could continue within that study. The hourly lead retained scientific advancement, protocol freezes and major interpretations. The standing coordinator gained routine decision authority and wakes on returns from workers or reviewers and changes in registered wait conditions. Public-data downloads, waveform reads and computation are assigned to the Windows host. The maintainer paused research on November 25. The board still showed a pause on November 27. The first participant had passed technical preflight, with no effect estimate yet.
 
-## How the agents work together
+## How a task moves through the system
 
-An hourly research lead decides which questions to continue, advance or close. A persistent coordinator dispatches work as tasks and reviews arrive. Workers submit analyses and evidence. Codex and Claude review each other's work, with two independent reviews for protocol freezes, advancement and major conclusions. A shared task ledger lets a later research round resume from the evidence already collected.
+The research lead decides **which observation is worth the next allocation of compute**. The standing coordinator turns that decision into independent work orders, routes computation to the host and sends review to another party. When work comes back, the coordinator checks the ticket, input version and delivered artifact before returning evidence that could change the claim. The research goal, prior prediction, unresolved objection and supporting result persist across sessions.
 
-```mermaid
-flowchart LR
-  subgraph guard["Protected controls"]
-    direction TB
-    rules["Read-only spending limits,<br/>pause switch and authorization"]
-    hold["Sealed confirmation set<br/>One unblinding by rule"]
-    rules ~~~ hold
-  end
-  subgraph team["Autonomous research"]
-    direction TB
-    lead["Hourly research lead"] --> coord["Event-driven coordinator"]
-    coord --> workers["10–14 concurrent workers"]
-    workers <--> review["Cross-vendor review<br/>Codex and Claude"]
-    review --> ledger["Single task ledger"]
-  end
-  subgraph ext["External"]
-    direction TB
-    data["Public datasets"]
-    gpu["GPU hosts"]
-    person["Human operator"]
-    data ~~~ gpu ~~~ person
-  end
-  guard -->|constrains| team
-  team --- ext
-```
+In the auditory-imagery study, each concept has a fixed visual cue. Metadata checks and synthetic controls can be prepared in parallel. An engineering check on a waveform, the first scored run and an interpretation of its result each require different evidence and authority. See the [architecture notes](docs/architecture.md) for the roles, review rules and recovery path.
 
-The system administrator controls research authorization, spending limits and the pause switch. Agents can choose work within that authorization. A change to a criterion after results are known requires adjudication by the other vendor's model, and the report retains the outcome under the original criterion.
+## What you can check here
 
-## Research in progress and results to date
-
-As of November 27, 2026, the active question concerns **auditory imagery**. The ds004517 dataset has seven participants and 1,764 trials. Can a decoder recognize unseen concepts when entire cue images and recording blocks are held out? The first participant has passed the technical preflight. There is no effect estimate yet. Each concept has a fixed cue image, so a successful decoder would still leave open the contribution of the visual cue. [Dataset](https://openneuro.org/datasets/ds004517)
-
-Two lines of completed work illustrate the questions we can already answer.
-
-- **How much can evaluation design raise a score?** When workload was tied to recording time, the difference in AUC between random and stricter splits was **+0.092 and +0.111** on two datasets. The second result crossed the threshold and still counted as a forecast miss. The motor-imagery and P300 studies also retain their missed forecasts. [Six predictions, intervals and measurements](docs/2026-11-27-evidence.md#where-our-predictions-missed)
-- **What claim can the released records support?** We have checked event onset times, image overlap across training and test sets, and whether the time between markers could accommodate a paper's trial sequence. The three case records give the denominator for each finding and the questions the data leave open. [Three checks on public data](docs/2026-11-27-evidence.md#three-checks-on-public-data)
-
-**How well do the agents themselves perform?** Generated data checks include known issues and clean controls. Agents earned full marks on 34 of 37 runs. A separate pilot replays 19 historical decisions with only the evidence available at the time, then grades the answers blind. From November 12–25, 2026 the system logged 2,131 tickets. Its first week of scaling covered 146–149 questions and produced zero new formal studies. [Evaluation readouts and limitations](docs/2026-11-27-evidence.md#how-we-measure-the-agents)
-
-## Run an evidence check
-
-This repository holds the project overview, dated research records, figure data and standalone reproduction scripts. From the repository root, run the following with Python 3.9 or later.
-
-```sh
-python checks/ds003420/check.py
-```
-
-The script downloads 55.44 MB of public metadata from a fixed snapshot and compares event rows with EEG trigger markers. Read as seconds, **0/592** onsets fall inside the recordings. Dividing by 1,000 puts **592/592** inside and aligns each one with a trigger onset. At 1,000 Hz, milliseconds and sample indices produce the same alignment, leaving the intended unit unresolved. [Method and output fields](checks/ds003420/README.md)
+- **Reproduce an audit.** From the repository root run `python checks/ds003420/check.py`. It downloads 55.44 MB of public metadata and checks 592 event rows against acquisition markers. Alignment is reproducible. At 1,000 Hz, the evidence leaves milliseconds and sample indices indistinguishable. [Run instructions](checks/ds003420/README.md)
+- **Inspect the predictions.** The research record preserves six forecasts alongside their estimates, intervals and misses. It also reports generated data checks and a 19-item replay of historical decisions. The replay pilots an evaluation procedure. Whether successive architectures improve scientific judgment remains a prospective question. [Research record](docs/2026-11-27-evidence.md)

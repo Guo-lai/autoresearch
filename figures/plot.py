@@ -44,8 +44,8 @@ def render(rows, lang):
         panel.set_xlim(0, 1)
         panel.set_xticks([])
     for panel, name in zip((labels, ax, values),
-                           (("数据集与管线", "随机划分 − 严格划分", "实测差值 [区间]") if zh else
-                            ("Dataset and pipeline", "Random split − stricter split", "Observed difference [interval]"))):
+                           (("数据集与管线", "各研究预登记的 AUC 差值", "实测差值 [区间]") if zh else
+                            ("Dataset and pipeline", "Preregistered AUC contrast", "Observed difference [interval]"))):
         panel.text(0, 1.045, name, transform=panel.transAxes, color=INK, size=12, weight="bold")
     ax.set_xlim(-.025, .20)
     ax.set_xticks([0, .05, .10, .15, .20], ["0", "+0.05", "+0.10", "+0.15", "+0.20"])
