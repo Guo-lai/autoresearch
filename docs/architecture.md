@@ -1,53 +1,53 @@
-# The autoresearch architecture
+# autoresearch architecture and iterations
 
-[Project overview](../README.md) · [简体中文](architecture.zh-CN.md)
+[Back to project home](../README.md) · [简体中文](architecture.zh-CN.md) · [How it runs](how-it-runs.md)
 
-This is the design recorded on November 27, 2026. Three responsibilities changed repeatedly: deciding what to do next, scoring the result, and recovering enough context for a new session to continue the same study. Each began as a problem within a single run. Over time each acquired its own records and decision owner.
+As of 27 November 2026. Three things changed most across iterations: who decides the next step, which program may produce a score, and how a new session finds the same study again.
 
-## From one candidate program to a continuing study
+## Evaluator: searching within a given task
 
-The original v3 input was a bounded task contract. Within it, an agent could propose algorithms, revise code and select the next attempt using development scores. The EEG evaluator presented test windows one at a time and replayed them in two fresh environments to check that the same window received consistent predictions. The baseline and candidate used the same evaluation episodes. Two full development replays agreed on all 72 episodes. Replay could detect some order dependence. Source review still preceded the held-out test. Approval was bound to the candidate version, with one final evaluation for the approved program.
+v3 takes a bounded task contract. Within it the agent proposes candidate algorithms, edits code and picks the next round by development score. The EEG evaluator feeds test windows to the candidate one at a time and replays them in two fresh processes, checking that the same window gives the same output; baseline and candidate use the same evaluation units. Two full development replays matched cell for cell across 72 evaluation units. Repeated replay catches some order dependence; source review is still needed before sealing. Approval is bound to the candidate version, and the evaluator opens the sealed test once, for the last approved version.
 
-Once the agents started proposing the *next study*, the system also needed to remember **why an earlier explanation had been abandoned**. Goals, plans, journals and a runbook persisted outside any one conversation. Two kinds of evidence were recorded separately. One tracked EEG claims and their supporting data. The other preserved what an agent predicted before seeing results, what changed its mind and who checked. Hinss illustrated the distinction: the held-out score survived a raw-recording check, while the interpretation about calibration *before* the task had to narrow.
+## Two records: claims and judgements
 
-The remote machine began as an adviser. It received compact status reports from the local engine and sent back an opinion. The local engine recorded whether it adopted that advice. The remote engine took over research decisions on November 13. On November 21 a scheduled coordinator round delivered revised task materials to four real tickets, three of them new screens. The following day the maintainer narrowed authorization. The same dispatch path would now advance the selected study and collect already-issued work. The infrastructure persisted while the scientific scope changed.
+Once agents propose the next study themselves, they need to remember why an explanation was dropped. Two records are kept apart: one tracks on which data an EEG claim holds; the other keeps the agent's judgement before seeing results, whether it later changed, and who checked it. Hinss2021's "pre-task rest" is the example: the sealed score stands, but the claim about real use had to be narrowed.
 
-## Decision ownership and the return path for evidence
+## Roles and evidence flow
 
 ```mermaid
 flowchart TD
-  person["Maintainer: goals, authority, pause"] --> decision["Current decisions and protected controls"]
+  person["Maintainer: goals, authorization, pause"] --> decision["Current decisions and protected configuration"]
   decision --> lead["Hourly research lead"]
-  decision --> coord["Event-driven coordinator"]
-  lead -->|Claim and observation to test| coord
-  coord -->|Versioned work order| worker["Executing agent"]
-  worker -->|Public data access and computation| host["Windows compute host"]
-  host -->|Run receipt| coord
-  worker -->|Deliver artifact| coord
-  coord -->|Request independent review| review["Independent review sessions"]
-  review -->|Review receipt| coord
-  coord -->|Reconciled evidence and open decisions| lead
+  decision --> coord["Event-driven resident coordinator"]
+  lead -->|claim for this round, observation to test| coord
+  coord -->|tickets with input versions| worker["Execution agent"]
+  worker -->|public-data reads and compute| host["Local compute workstation"]
+  host -->|run receipts| coord
+  worker -->|submitted artefacts| coord
+  coord -->|independent review| review["Independent review session"]
+  review -->|review receipts| coord
+  coord -->|reconciled evidence, pending rulings| lead
 ```
 
-- **Maintainer and interactive coordinator.** The maintainer sets the research scope, resources and permissions, and controls pause and resumption. The interactive coordinator maintains the current decision record. The lead and standing coordinator read its revision at the start of a round and include it in their receipts. Conflicting decisions or unverifiable authorization hold the affected new work.
-- **Hourly research lead.** The lead owns scientific questions, competing explanations, advancement, protocol freezes and major interpretations. The November 21 revision ties the next investment to an unresolved objection and asks the lead to record in advance which observation would change its mind.
-- **Standing coordinator.** This role identifies what is blocking progress, reconciles returns, arranges reviews and dispatches independent work while dependencies are pending. The November 26 revision assigned standing coordination to Codex, with Claude continuing as an independent reviewer. The coordinator registers files, compute jobs or times it is waiting for. Worker returns, changed decisions and release of a pause can wake it, with a three-hour fallback. The configured concurrency range is 10–14, with a target of 12. Actual dispatch depends on the work that can proceed independently.
-- **Execution, computation and review.** The remote side handles research decisions, orchestration, metadata checks and small synthetic tasks. Real waveform reads and data computation go to the Windows host. Another party reviews the executor's artifacts. Freezes, advancement, the first real scoring run and major conclusions require two independent reviews. The session that did the work cannot sign off on it. Low-risk, repeatable engineering steps that do not train, score or unblind can proceed after self-tests.
+- **Maintainer**: sets scope, resources and authorization, and controls pause and resume. Current decisions carry a revision number; the lead and coordinator read them at the start of each round and cite the version in receipts. When decisions conflict or authorization cannot be verified, the affected new actions wait.
+- **Hourly research lead**: chooses the claim, compares the preferred explanation with alternatives, and decides promotion, freezing and which evidence is large enough to rewrite a conclusion. Since 21 November every new investment must answer an open objection, with the observation that would change the judgement written down in advance.
+- **Resident coordinator**: finds what blocks the main line, collects work, completes materials, schedules reviews, and keeps dispatching independent work while waiting. Since 26 November Codex holds this role and Claude does independent review. Concurrency range 10–14, default 12.
+- **Execution and review**: the cloud side judges, coordinates, checks metadata and runs small synthetic experiments; real-waveform computation goes to the local workstation. Low-risk, rerunnable engineering steps that do not train, score or unblind may self-test and continue.
 
-## Recovering an interrupted study
+## Recovering from an interruption
 
-Suppose a computation has been dispatched and the coordinator ends before it receives the result. Its successor starts with the original ticket and input version, then looks for the corresponding artifact and review receipt. It accepts demonstrated completion and retains an unknown state if evidence is missing. Loss of the session does not itself authorize duplicate computation. A November 21 check of an interrupted round found completion evidence for five of twelve tickets. The other seven remained unknown. Later rules allow one bounded retry for a verified engineering delivery failure, linked to the original order.
+If computation has been dispatched and the coordinator session ends before the receipt arrives, the successor looks up artefacts and review receipts by original ticket ID and input version. Only work that can be shown complete is reconciled; the rest is marked unknown, and the same computation is not resent because a session was lost. A real interruption on 21 November involved 12 tickets: completion evidence was recovered for 5, and 7 stayed unknown. A later rule allows one limited resend for a confirmed engineering failure, with the new receipt tied to the original ticket.
 
-The task ledger records what was delivered. Research state records which claim the result changes. Reading all required windows for a participant, for example, resolves a technical dependency. An inference about generalization still requires the specified scoring, hold-out and review. The auditory-imagery study sat between those milestones when research was paused on November 25.
+The task ledger answers "was it delivered"; research state answers "which scientific claim changed". For example, the workstation loading every target window for one participant unblocks the loading stage, but whether a model generalizes still requires the specified scoring, held-out data and independent review. The auditory-imagery line was between those two steps when it paused on 25 November.
 
-## Measuring improvements in the system
+## Migration
 
-| What is being tested | Evidence available | Open question |
+At first the remote server was only a judge: it read a compact status from the local engine and sent back advice. From 13 November the roles reversed and the cloud engine drives research. On 21 November a scheduled round carried the revised materials into four real tickets, three of them new screens; the next day authorization narrowed, and the same entry point has since advanced only the designated line and reconciled tickets in flight.
+
+## Is the system improving
+
+| Object | Evidence | Open |
 |---|---|---|
-| Data-audit tools | Randomized cases and clean controls. Full marks on 34 of 37 runs. | The generator and agents share a system user, which limits answer isolation. |
-| Execution and recovery | Version checks, duplicate identification, actual ticket intake and interrupted-round reconciliation can be tested separately. | Each validates the execution path exercised. Reading back deployed files alone cannot establish that a complete study ran. |
-| Scientific judgment | Nineteen historical decisions replayed blind with the information available at the time. Error catching 6/6, topic selection 4/5 and false alarms on clean cases 0/4 were reported separately. | Evidence of improvement across iterations still requires predictions made in advance and independent judgments on later, unseen studies. |
-
-### Records behind this account
-
-The October 20–23 v3 gate reports and EEG evaluation contract document the first working system. The October 29–31 formal-run handoff, prediction reconciliation and Docker Claude's dated research-direction note establish the origin of the first study and subsequent change of direction. The November 9–13 remote-adviser acceptance, workload-study retrospective and ownership transfer distinguish the two sides of the migration. The November 19 first-week readout, November 21 deployment receipt, decision revision 13 and November 25 pause record document the later system. The six date ranges in the overview come from the project's November 21 historical accounting. This page summarizes the records. Original conversations, operational ledgers and protected configuration are retained in the operating environment.
+| Data checks | Randomized data variants with clean controls; 34 of 37 runs scored full marks. | The generator and the agent under test share a system user; answer isolation is limited. |
+| Running and recovery | Version checks, duplicate-task detection, real ticket intake and interruption reconciliation can each be replayed. | Each verifies only the path taken at the time; reading back deployment files does not prove a complete scientific run. |
+| Scientific judgement | 19 historical decisions rolled back to the material visible at the time, frozen, graded blind: error prevention 6/6, question choice 4/5, false alarms on clean items 0/4. | Showing that iteration improves research needs advance predictions and independent rulings on unseen questions. |

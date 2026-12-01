@@ -1,146 +1,124 @@
-# How autoresearch runs on its own
+# How autoresearch runs
 
-[Back to project home](../README.md) · [简体中文](how-it-runs.zh-CN.md) · [Architecture and design history](architecture.md)
+[Back to project home](../README.md) · [简体中文](how-it-runs.zh-CN.md) · [Architecture and iterations](architecture.md)
 
-This page is about the approach, not installation. The whole system is tied to my own accounts, machines and project board, so copying it would not work, and there is no need to. What is worth borrowing is this: **where ideas come from, how they are filtered step by step, when a result counts, what the system checks every hour, and where a person steps in.** It describes the setup as of late November 2026. All figures come from real run records, and simplified skeletons of the code are in [system/](../system/README.md).
+As of late November 2026. Code skeletons are in [system/](../system/README.md).
 
-## The whole picture
+## Deployment
 
 ```mermaid
 flowchart LR
-  subgraph cloud["An always-on Linux cloud server (CPU only)"]
+  subgraph cloud["Linux cloud server (always on, CPU only)"]
     engine["Hourly engine<br/>research lead"]
-    lane["Resident coordinator<br/>dispatch, check results, schedule reviews"]
-    judge["15-minute watch<br/>heartbeat, silence alert, independent check"]
+    lane["Resident coordinator<br/>dispatch, reconcile, schedule reviews"]
+    judge["15-minute watch<br/>heartbeat, silence alert, second opinion"]
   end
-  subgraph board["Project board (a second small server)"]
+  subgraph board["Project board"]
     pause["Pause switch, current decisions, receipts"]
     queue["Compute task queue"]
   end
-  subgraph home["Workstation at home (one consumer GPU)"]
-    worker["Compute worker<br/>downloads public data, reads waveforms, trains"]
+  subgraph home["Local workstation (consumer GPU)"]
+    worker["Compute worker"]
   end
-  modal["Rented cloud compute, on demand"]
-  person["Me"]
+  rent["Rented cloud compute"]
+  person["Maintainer"]
 
   person -->|goals, authorization, pause| pause
   pause --> engine
   engine -->|observation to test this round| lane
-  lane -->|compute tasks| queue
-  worker -->|pulls work| queue
-  worker -->|run receipts| queue
-  lane -.->|large jobs| modal
-  judge -->|alert if the engine goes quiet| pause
-  lane -->|milestones, decisions waiting for me| person
+  lane -->|tickets| queue
+  worker -->|pulls| queue
+  worker -->|receipts| queue
+  lane -.->|large jobs| rent
+  judge -->|engine-silence alert| pause
+  lane -->|milestones, pending decisions| person
 ```
 
-Why I set it up this way:
+- **Agents live on a Linux cloud server**: online around the clock, every vendor's command-line agent runs unattended, and scheduled jobs and resident processes are managed by the system. The server has no GPU and only judges, dispatches and reviews.
+- **Computation runs on a local GPU workstation**; jobs beyond one machine go to rented cloud compute.
+- **The cloud cannot log in to the workstation**: tickets go into the board's queue, the worker on the workstation pulls them and posts receipts, and it runs only locally allowed entry points. When the workstation is offline the cloud continues with work that needs no compute and does not resend jobs.
+- **Execution and review use different vendors' models**: the session that executed a ticket cannot approve it.
 
-- **The agents live on a Linux cloud server.** Autonomous research needs someone on duty all the time: a round every hour, through the night, and someone to pick up finished work promptly. My home computer gets switched off and restarted, and I use it myself, so it is a poor place for a standing post. A Linux server is online around the clock, every vendor's command-line agent runs on it unattended, and scheduled jobs and resident processes can be handed to the operating system. When something breaks it can be restarted on its own without touching my own machine. The server is modest, CPU only, so it does the thinking, dispatching and reviewing.
-- **Everyday compute stays at home, with rented capacity when that is not enough.** Computation on real EEG data mostly goes to the workstation with a GPU at home. Jobs too big for one machine go to rented cloud compute. Where a job goes depends on what it needs and what I have authorized.
-- **The cloud cannot reach into my home machine, by design.** Each task the cloud sends out is recorded as a ticket and placed in the board's queue; the worker at home comes to collect it and posts a receipt when done. The cloud has no direct login to my home machine, and the worker only runs compute entry points allowed locally. When the home machine is offline, the cloud keeps doing work that needs no compute and does not resend jobs.
-- **The model that does the work and the model that reviews it come from different vendors.** Work done by one vendor's model is reviewed by another's, and the session that executed a ticket never signs off on it.
+## Choosing questions
 
-## From idea to result
+Ideas come from three sources:
 
-### 1. Where ideas come from
+- documentation of public EEG datasets (OpenNeuro, MOABB and others): acquisition notes, event markers and published uses;
+- weak points in published claims, for example how the test set was split, or whether time drift or eye movement could explain a reported accuracy;
+- open objections left by earlier studies.
 
-The agents propose the research ideas themselves. What follows is how it worked during the broad-screening phase in mid-November; on 22 November I narrowed new research to a single line and paused new broad screening (see "Where I step in"). Ideas mainly come from three places:
+Since 21 November new questions pass a shared duplicate index, so the same question cannot return under a new name. The selection criterion is the **ceiling of the result**: if the idea is entirely right, which published claim or which BCI analysis decision changes? A small gain on one dataset, a model swap or an extra control does not qualify.
 
-- **Dataset documentation.** Going through EEG datasets on OpenNeuro, MOABB and similar sources, reading the acquisition notes, event markers and published uses, and asking whether the data can answer a question that is still open.
-- **Weak points in published claims.** For example, when a paper reports an accuracy, the agent checks how the test set was split and whether time drift or eye movement could explain the result.
-- **Unfinished questions from earlier work.** Each study ends with open objections, and the next round picks up from there first.
+The scale-up week covered 146–149 questions; 90 directions remained on 1 December. From 22 November new research was narrowed to one line (auditory-imagery EEG) and broad screening paused.
 
-In the first week after scaling up, the system looked at 146–149 questions; as of 1 December, 90 direction folders remain. Since 21 November every new question first goes through a shared duplicate index, so the same question does not come back under a new name.
+## Three tiers
 
-The first criterion I set for choosing questions is the **ceiling of the result**: assume the idea is entirely right, and ask which published claim, or which BCI analysis decision, it would change. A small gain on one dataset, a model swap or an extra control does not qualify.
-
-### 2. Screening: three tiers
-
-| Tier | What happens | Resources |
+| Tier | Content | Resources |
 |---|---|---|
-| Paper screen | Check for direct precedents, then check against the original data documentation that the key observation actually exists. Metadata only, no waveforms. | Almost no compute |
-| Small-sample development | At most a day of work on the data, comparing the target signal with common confounds: muscle, eye movement and time drift. One or two items at a time. | Small compute |
-| Formal study | Pre-registered. Confirmatory results are seen only after the plan is frozen. At most two at once. | Full compute and independent review |
+| Paper screen | Check direct precedents, then verify against the original data documentation that the key observation exists. Metadata only. | Almost none |
+| Small-sample development | At most a day on the data, comparing the target signal with muscle, eye-movement and time-drift confounds. | Small |
+| Formal study | Pre-registered; confirmatory results seen only after freezing. At most two at once. | Full compute and independent review |
 
-Before an idea moves to the next tier (the system calls this "promotion"), four things must be written down: **the budget cap for the tier, why it is worth it, the predicted result, and which result would make me admit I was wrong.** No promotion without the last one.
+Before a promotion, four items are written down: the budget cap for the tier, why it is worth it, the predicted result, and which result would mean the judgement was wrong. No promotion without the last. Within the authorization, choosing, promoting, adding investment and closing are the agents' decisions. The scale-up week opened zero new formal studies.
 
-Within the existing authorization, choosing questions, promoting, adding investment and closing studies are the agents' decisions; I only ask that the reasons go into the briefing. In practice most questions stop at the paper screen: the first week after scaling up produced zero new formal studies.
+## When a result counts
 
-### 3. When a result counts
+- **Freeze, then score.** Plan, code and decision rules are fixed before confirmatory results; held-out test data is scored once, after the algorithm is locked.
+- **Changing a criterion after seeing data** is allowed only for reversible, scientifically justified adjustments. Another vendor's model rules on it independently, the result under the original criterion is still reported, and the change is logged as a deviation and pinned to the top of the next briefing.
+- **Two independent reviews.** Freezing, promotion, first real scoring and major conclusions each need review by models from two vendors.
+- **Failed first runs are kept.** After a fix the study is re-frozen and rerun, and both runs stay on record. An engineering error is never a reason to exclude participants.
+- **Tool check.** The data-checking tool is tested on deliberately corrupted data with clean controls: 34 of 37 runs scored full marks. Limitation: the generator and the agent under test share a system user, so answer isolation is limited.
+- **Judgement replay.** Nineteen real past decisions, rolled back to the material visible at the time; reference answers locked first, then blind grading: error prevention 6/6, question choice 4/5, false alarms on clean control items 0/4. Release rule fixed in advance: below 60% on error prevention or question choice, or above 30% false alarms, fix the system first; at least 75% on both with acceptable false alarms before real questions are released. This is a retrospective process trial and does not show that scientific judgement improves.
 
-- **Freeze, then score.** The plan, code and decision rules are all fixed before confirmatory results are seen. The final test data is set aside and scored once, after the algorithm is locked.
-- **No casual rule changes after seeing data.** If a change is truly needed, I only allow reversible, scientifically justified adjustments. Another vendor's model rules on it independently, the result under the original rule is still reported, and the change goes into a deviations log pinned to the top of the next briefing.
-- **Two independent reviews at key points.** Freezing, promotion, the first real scoring and major conclusions each need review by models from two different vendors.
-- **Failures stay on record.** A first run that broke on data loading is never deleted; after the fix the study is re-frozen and rerun, and both runs stay in the record. An engineering error is never used as a reason to exclude participants.
-- **Tools are tested first.** The data-checking tool is first tested on deliberately corrupted data with clean controls: 34 of 37 runs scored full marks. One limitation: the generator and the agent under test share a system user, so answer isolation is limited.
-- **Judgement is tested separately.** Nineteen real past decisions were rolled back to the material visible at the time. Reference answers were locked first, then the system answered and was graded blind: error prevention 6/6, question choice 4/5, false alarms on clean items with nothing wrong 0/4. The release rule was fixed in advance: below 60% on error prevention or question choice, or above 30% false alarms, go back and fix the system; at least 75% on both with acceptable false alarms before real questions are released. This is a retrospective process trial. It does not show that the system does better science as it iterates; that needs prospective tests on questions it has not seen.
+## Hourly engine
 
-## What the hourly engine checks
+A system timer starts it at :10 every hour; each round has a time limit and only one runs at a time.
 
-A system timer starts the main engine at :10 every hour. Each round has a time limit, and only one round runs at a time.
+Before a round, an outer program checks four things; if any fails, no new research starts:
 
-**Before a round, an outer program checks four things. If any fails, no new research starts:**
+1. whether the board's pause switch is on or a decision is waiting for the maintainer;
+2. whether the official 5-hour and weekly quota windows are both below the stop line (unreadable counts as failing). The stop line sits in configuration the models cannot edit; near the line, quota is rechecked before every dispatch;
+3. authorization: new research explicitly permitted, and research scope, permitted data and protected rule files readable;
+4. task ledger and research state readable.
 
-1. whether the board's pause switch is on, or something is waiting for my decision;
-2. model subscription quota: it reads the official 5-hour and weekly windows and stops if either reaches the stop line or cannot be read. The stop line lives in configuration only I can change; near the line, quota is checked again before every dispatch;
-3. whether the authorization is valid: new research is explicitly permitted, and the research scope, permitted data and protected rule files are all readable;
-4. whether the task ledger (the record of every dispatched task and its state) and the research state can be read.
+Inside the round:
 
-**Once those pass, the research lead works in this order:**
+1. check that the coordinator, workers and queue are healthy;
+2. read rules, goals, the last handover and the current decisions;
+3. reconcile: old tickets in an unknown state are checked by original ID against artefacts and receipts; anything unconfirmed is marked "unknown" and not resent because a session dropped;
+4. decide which observation deserves the next unit of compute, stating which published claim it affects, what two rival explanations predict for it, and whether real data can separate them;
+5. close out: predictions, measurements, gaps and next steps go into the project record; briefings are updated at fixed times. Empty rounds are recorded as empty.
 
-1. check the whole pipeline: are the coordinator, workers and queue healthy;
-2. read the rules, goals, the last handover and the current decisions on the board;
-3. reconcile first: work dispatched in an earlier round whose state is unknown is checked by its original ticket number against artefacts and receipts. Anything that cannot be confirmed is marked "unknown" and is not resent just because a session dropped;
-4. then decide which observation deserves the next unit of compute, stating which published claim it affects, what two rival explanations predict for the same observation, and whether real data can tell them apart;
-5. close out: predictions, measurements, gaps and next steps go into the project record, and the board briefing is updated at fixed times.
+## Coordination and watch
 
-Empty rounds are recorded as empty. Engineering progress is never reported as research progress.
+- **Resident coordinator**: every 30 seconds it fills free worker slots, with at most two heavy jobs at once, after checking the pause switch, quota and global concurrency. Coordinator rounds wake on events: a worker returns, local compute finishes, a registered file or time arrives, pending rulings or current decisions change, a pause is lifted, quota is restored. Rounds are at least 15 minutes apart, with a fallback run once 3 hours have passed. If the coordinator does not acknowledge within 3 minutes, the channel locks until a person clears it or switches to the other vendor.
+- **15-minute watch**: writes a heartbeat. If the engine has not updated the board for several hours, it pins an alert to the top of the maintainer's daily list and removes it on recovery. When research status changes, it asks another vendor's model, with all tools disabled, for a second opinion.
 
-## Two other rhythms
+## Human control
 
-Besides the hourly engine, two components run at other frequencies:
+- **Hard constraints**: a section of the goal file that the agents' self-iteration may not edit, such as sealed data that must never be touched and the quota stop line. Quota and authorization settings live in a system directory the agents cannot write.
+- **Pause switch**: while on, each round writes one log line and exits. Used once, on 25 November.
+- **Current decisions**: conclusions from the maintainer's conversation with the coordinator, numbered and versioned. The engine and coordinator read them at the start of every round and record the version in receipts.
+- **Directives by receipt**: changes of direction issued through the board, such as the narrowing to one line on 22 November; tickets in flight are still reconciled under their original ID and input version.
+- **Briefings**: five fixed times a day, updated only when there is news. Milestones on top: promotion to a formal study, freezing, unblinding, closing, changes to engine behaviour.
+- **Waits for the maintainer**: new spending, new permissions, logins and accounts, publishing in the maintainer's name, using the lab, irreversible actions.
 
-- **Resident coordinator.** Every 30 seconds it fills free worker slots, with at most two memory-heavy jobs at once, after checking the pause switch, quota and global slots. The coordinator round, the one that thinks, wakes on events: a worker returns, host compute finishes, a file or time registered in the last round arrives, pending rulings or current decisions change, a pause is lifted, or quota is restored. Rounds are at least 15 minutes apart, with a fallback run once 3 hours have passed since the last one. If the coordinator does not acknowledge within 3 minutes, the channel locks until a person clears it or hands it to the other vendor.
-- **15-minute watch.** It writes a heartbeat. If the engine has not updated the board for several hours, it pins an alert to the top of the list I read every day and removes it when the engine recovers. When the research status changes, it asks another vendor's model, with all tools disabled, for an independent second opinion.
+## Resources
 
-## Where I step in
-
-I do not approve questions one by one. I step in at these points:
-
-- **Setting limits.** The goal file has a section of hard constraints that the agents' self-iteration may not edit, such as which sealed data must never be touched and where the quota stop line sits. Quota and authorization settings live in a system directory the agents cannot write to.
-- **The pause switch.** One master switch on the board. While it is on, each round writes one log line and exits. I used it on 25 November; the project home page gives the current status.
-- **Updating the "current decisions".** These are conclusions I reach in conversation with the coordinator in an interactive window, written as numbered, versioned resolutions. The engine and the coordinator read them at the start of every round and record which version they used in their receipts.
-- **Decisions by receipt.** Some changes of direction I issue directly as a board receipt. On 22 November, for example, I narrowed new research to one line (auditory-imagery EEG) and stopped new broad screening; work already in flight continues to be checked under its original ticket and input version.
-- **Reading the scheduled briefings.** There are five fixed times a day, updated only when there is news. Milestones go on top: promotion to a formal study, freezing, unblinding, closing, and changes to the engine's behaviour.
-- **Only these wait for me:** new spending, new permissions, logins and accounts, publishing anything in my name, using the lab, and irreversible actions. Everything else within the existing authorization the agents do first and report afterwards.
-
-## Hardware and models
-
-The total compute is small, within one researcher's budget:
-
-| Resource | Rough scale | Role |
+| Resource | Scale | Use |
 |---|---|---|
-| A Linux cloud server | Entry-level, CPU only | The standing post: hourly engine, coordinator, watch, metadata checks, small synthetic experiments |
-| Workstation at home | One consumer GPU | Reading real waveforms, training and evaluation |
-| Rented cloud compute | Pay per use, with a spending cap | Jobs too big for one machine, after a cost comparison |
-| Project board (a second small server) | — | Pause switch, current decisions, receipts, compute task queue; also where I check progress |
-| Models | Subscriptions with three vendors | OpenAI Codex as hourly research lead and resident coordinator; Claude for independent review and interactive coordination; Gemini for long literature reading |
+| Linux cloud server | Entry-level, CPU only | Hourly engine, coordinator, watch, metadata checks, small synthetic experiments |
+| Local workstation | One consumer GPU | Reading real waveforms, training, evaluation |
+| Cloud compute | Pay per use, with a spending cap | Jobs beyond one machine, after a cost comparison |
+| Project board | Small server | Pause switch, current decisions, receipts, task queue |
+| Models | Subscriptions with three vendors | OpenAI Codex: hourly research lead, resident coordinator; Claude: independent review, interactive coordination; Gemini: long literature reading |
 
-I reach the agent sessions on the server from any device through a remote terminal tool. Early on (October) the engine ran on the workstation at home; in mid-November I moved the whole setup to the cloud server.
+In October the engine ran on the local workstation; it moved to the cloud server in mid-November.
 
-## Worth borrowing, and not
+## Design points
 
-**Worth borrowing:**
-
-- continuity through files, not model memory: goals, current decisions, task ledger and research state are stored separately;
+- continuity through files, not model memory: goals, current decisions, task ledger and research state stored separately;
 - separate ledgers for "was it delivered" and "which scientific claim did it change";
-- writing down the observation that would change your mind before promoting;
+- the observation that would change your mind is written down before promotion;
 - execution and review by different vendors;
-- marking unknown state as unknown instead of resending.
-
-**Not worth copying as is:**
-
-- the machine topology and the frequency of each timer;
-- the value of the quota stop line;
-- the board service itself. A shared directory and a pause file would do the same job.
+- unknown state is marked unknown, not resent.
