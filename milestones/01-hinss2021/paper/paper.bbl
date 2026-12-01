@@ -1,0 +1,390 @@
+\begin{thebibliography}{40}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Arico et~al.(2017)Arico, Borghini, Di~Flumeri, Sciaraffa, Colosimo,
+  and Babiloni]{Arico2017Passive}
+Pietro Arico, Gianluca Borghini, Gianluca Di~Flumeri, Nicolina Sciaraffa,
+  Alfredo Colosimo, and Fabio Babiloni.
+\newblock Passive bci in operational environments: Insights, recent advances,
+  and future trends.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 64\penalty0
+  (7):\penalty0 1431--1436, 2017.
+\newblock \doi{10.1109/tbme.2017.2694856}.
+\newblock URL \url{https://doi.org/10.1109/tbme.2017.2694856}.
+
+\bibitem[Arvaneh et~al.(2013)Arvaneh, Guan, Ang, and Quek]{Arvaneh2013Eeg}
+Mahnaz Arvaneh, Cuntai Guan, Kai~Keng Ang, and Chai Quek.
+\newblock Eeg data space adaptation to reduce intersession nonstationarity in
+  brain-computer interface.
+\newblock \emph{Neural Computation}, 25\penalty0 (8):\penalty0 2146--2171,
+  2013.
+\newblock \doi{10.1162/neco_a_00474}.
+\newblock URL \url{https://doi.org/10.1162/neco_a_00474}.
+
+\bibitem[Barachant et~al.(2012)Barachant, Bonnet, Congedo, and
+  Jutten]{Barachant2012Multiclass}
+A.~Barachant, S.~Bonnet, M.~Congedo, and C.~Jutten.
+\newblock Multiclass brain–computer interface classification by riemannian
+  geometry.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 59\penalty0
+  (4):\penalty0 920--928, 2012.
+\newblock \doi{10.1109/tbme.2011.2172210}.
+\newblock URL \url{https://doi.org/10.1109/tbme.2011.2172210}.
+
+\bibitem[Benaroch et~al.(2021)Benaroch, Sadatnejad, Roc, Appriou, Monseigne,
+  Pramij, Mladenovic, Pillette, Jeunet, and Lotte]{Benaroch2021Long}
+Camille Benaroch, Khadijeh Sadatnejad, Aline Roc, Aurélien Appriou, Thibaut
+  Monseigne, Smeety Pramij, Jelena Mladenovic, Léa Pillette, Camille Jeunet,
+  and Fabien Lotte.
+\newblock Long-term bci training of a tetraplegic user: Adaptive riemannian
+  classifiers and user training.
+\newblock \emph{Frontiers in Human Neuroscience}, 15, 2021.
+\newblock \doi{10.3389/fnhum.2021.635653}.
+\newblock URL \url{https://doi.org/10.3389/fnhum.2021.635653}.
+
+\bibitem[Brookshire et~al.(2024)Brookshire, Kasper, Blauch, Wu, Glatt, Merrill,
+  Gerrol, Yoder, Quirk, and Lucero]{Brookshire2024Data}
+Geoffrey Brookshire, Jake Kasper, Nicholas~M. Blauch, Yunan~Charles Wu, Ryan
+  Glatt, David~A. Merrill, Spencer Gerrol, Keith~J. Yoder, Colin Quirk, and
+  Ché Lucero.
+\newblock Data leakage in deep learning studies of translational eeg.
+\newblock \emph{Frontiers in Neuroscience}, 18, 2024.
+\newblock \doi{10.3389/fnins.2024.1373515}.
+\newblock URL \url{https://doi.org/10.3389/fnins.2024.1373515}.
+
+\bibitem[Chikhi et~al.(2022)Chikhi, Matton, and Blanchet]{Chikhi2022Eeg}
+Samy Chikhi, Nadine Matton, and Sophie Blanchet.
+\newblock Eeg power spectral measures of cognitive workload: A meta‐analysis.
+\newblock \emph{Psychophysiology}, 59\penalty0 (6), 2022.
+\newblock \doi{10.1111/psyp.14009}.
+\newblock URL \url{https://doi.org/10.1111/psyp.14009}.
+
+\bibitem[Combrisson \& Jerbi(2015)Combrisson and
+  Jerbi]{Combrisson2015Exceeding}
+Etienne Combrisson and Karim Jerbi.
+\newblock Exceeding chance level by chance: The caveat of theoretical chance
+  levels in brain signal classification and statistical assessment of decoding
+  accuracy.
+\newblock \emph{Journal of Neuroscience Methods}, 250:\penalty0 126--136, 2015.
+\newblock \doi{10.1016/j.jneumeth.2015.01.010}.
+\newblock URL \url{https://doi.org/10.1016/j.jneumeth.2015.01.010}.
+
+\bibitem[Congedo et~al.(2017)Congedo, Barachant, and
+  Bhatia]{Congedo2017Riemannian}
+Marco Congedo, Alexandre Barachant, and Rajendra Bhatia.
+\newblock Riemannian geometry for eeg-based brain-computer interfaces; a primer
+  and a review.
+\newblock \emph{Brain-Computer Interfaces}, 4\penalty0 (3):\penalty0 155--174,
+  2017.
+\newblock \doi{10.1080/2326263x.2017.1297192}.
+\newblock URL \url{https://doi.org/10.1080/2326263x.2017.1297192}.
+
+\bibitem[Dehais et~al.(2020)Dehais, Lafont, Roy, and
+  Fairclough]{Dehais2020Neuroergonomics}
+Frédéric Dehais, Alex Lafont, Raphaëlle Roy, and Stephen Fairclough.
+\newblock A neuroergonomics approach to mental workload, engagement and human
+  performance.
+\newblock \emph{Frontiers in Neuroscience}, 14, 2020.
+\newblock \doi{10.3389/fnins.2020.00268}.
+\newblock URL \url{https://doi.org/10.3389/fnins.2020.00268}.
+
+\bibitem[Demirezen et~al.(2024)Demirezen, Taşkaya~Temizel, and
+  Brouwer]{Demirezen2024Reproducible}
+Güliz Demirezen, Tuğba Taşkaya~Temizel, and Anne-Marie Brouwer.
+\newblock Reproducible machine learning research in mental workload
+  classification using eeg.
+\newblock \emph{Frontiers in Neuroergonomics}, 5, 2024.
+\newblock \doi{10.3389/fnrgo.2024.1346794}.
+\newblock URL \url{https://doi.org/10.3389/fnrgo.2024.1346794}.
+
+\bibitem[Fatourechi et~al.(2007)Fatourechi, Bashashati, Ward, and
+  Birch]{Fatourechi2007Emg}
+Mehrdad Fatourechi, Ali Bashashati, Rabab~K. Ward, and Gary~E. Birch.
+\newblock Emg and eog artifacts in brain computer interface systems: A survey.
+\newblock \emph{Clinical Neurophysiology}, 118\penalty0 (3):\penalty0 480--494,
+  2007.
+\newblock \doi{10.1016/j.clinph.2006.10.019}.
+\newblock URL \url{https://doi.org/10.1016/j.clinph.2006.10.019}.
+
+\bibitem[Germano et~al.(2023)Germano, Sciaraffa, Ronca, Giorgi, Trulli,
+  Borghini, Di~Flumeri, Babiloni, and Aricò]{Germano2023Unsupervised}
+Daniele Germano, Nicolina Sciaraffa, Vincenzo Ronca, Andrea Giorgi, Giacomo
+  Trulli, Gianluca Borghini, Gianluca Di~Flumeri, Fabio Babiloni, and Pietro
+  Aricò.
+\newblock Unsupervised detection of covariate shift due to changes in eeg
+  headset position: Towards an effective out-of-lab use of passive
+  brain–computer interface.
+\newblock \emph{Applied Sciences}, 13\penalty0 (23):\penalty0 12800, 2023.
+\newblock \doi{10.3390/app132312800}.
+\newblock URL \url{https://doi.org/10.3390/app132312800}.
+
+\bibitem[Germano et~al.(2026)Germano, Ronca, Capotorto, Di~Flumeri, Borghini,
+  and Aricò]{Germano2026Label}
+Daniele Germano, Vincenzo Ronca, Rossella Capotorto, Gianluca Di~Flumeri,
+  Gianluca Borghini, and Pietro Aricò.
+\newblock Label-free detection and riemannian correction of cross-session
+  covariate shift in eeg-based passive brain–computer interfaces.
+\newblock Working paper, Sapienza University of Rome (IRIS), 2026.
+\newblock URL \url{https://iris.uniroma1.it/handle/11573/1777776}.
+\newblock Working paper.
+
+\bibitem[Goncharova et~al.(2003)Goncharova, McFarland, Vaughan, and
+  Wolpaw]{Goncharova2003Emg}
+I.I Goncharova, D.J McFarland, T.M Vaughan, and J.R Wolpaw.
+\newblock Emg contamination of eeg: spectral and topographical characteristics.
+\newblock \emph{Clinical Neurophysiology}, 114\penalty0 (9):\penalty0
+  1580--1593, 2003.
+\newblock \doi{10.1016/s1388-2457(03)00093-2}.
+\newblock URL \url{https://doi.org/10.1016/s1388-2457(03)00093-2}.
+
+\bibitem[Haxel et~al.(2026)Haxel, Kapoor, Ziemann, and Macke]{Haxel2026Edapt}
+Lisa Haxel, Jaivardhan Kapoor, Ulf Ziemann, and Jakob~H Macke.
+\newblock Edapt: towards calibration-free bcis with continual online
+  adaptation.
+\newblock \emph{Journal of Neural Engineering}, 23\penalty0 (2):\penalty0
+  026025, 2026.
+\newblock \doi{10.1088/1741-2552/ae5689}.
+\newblock URL \url{https://doi.org/10.1088/1741-2552/ae5689}.
+
+\bibitem[He \& Wu(2020)He and Wu]{He2020Transfer}
+He~He and Dongrui Wu.
+\newblock Transfer learning for brain–computer interfaces: A euclidean space
+  data alignment approach.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 67\penalty0
+  (2):\penalty0 399--410, 2020.
+\newblock \doi{10.1109/tbme.2019.2913914}.
+\newblock URL \url{https://doi.org/10.1109/tbme.2019.2913914}.
+
+\bibitem[Hinss et~al.(2021)Hinss, Darmet, Somon, Jahanpour, Lotte, Ladouce, and
+  Roy]{Hinss2021Eeg}
+Marcel~F. Hinss, Ludovic Darmet, Bertille Somon, Emilie Jahanpour, Fabien
+  Lotte, Simon Ladouce, and Raphaëlle~N. Roy.
+\newblock An eeg dataset for cross-session mental workload estimation: Passive
+  bci competition of the neuroergonomics conference 2021.
+\newblock Zenodo, 2021.
+\newblock URL \url{https://doi.org/10.5281/zenodo.4917217}.
+
+\bibitem[Hinss et~al.(2023)Hinss, Jahanpour, Somon, Pluchon, Dehais, and
+  Roy]{Hinss2023Open}
+Marcel~F. Hinss, Emilie~S. Jahanpour, Bertille Somon, Lou Pluchon, Frédéric
+  Dehais, and Raphaëlle~N. Roy.
+\newblock Open multi-session and multi-task eeg cognitive dataset for passive
+  brain-computer interface applications.
+\newblock \emph{Scientific Data}, 10\penalty0 (1), 2023.
+\newblock \doi{10.1038/s41597-022-01898-y}.
+\newblock URL \url{https://doi.org/10.1038/s41597-022-01898-y}.
+
+\bibitem[Jayaram \& Barachant(2018)Jayaram and Barachant]{Jayaram2018Moabb}
+Vinay Jayaram and Alexandre Barachant.
+\newblock Moabb: trustworthy algorithm benchmarking for bcis.
+\newblock \emph{Journal of Neural Engineering}, 15\penalty0 (6):\penalty0
+  066011, 2018.
+\newblock \doi{10.1088/1741-2552/aadea0}.
+\newblock URL \url{https://doi.org/10.1088/1741-2552/aadea0}.
+
+\bibitem[Kobler et~al.(2022)Kobler, Hirayama, Zhao, and
+  Kawanabe]{Kobler2022Spd}
+Reinmar Kobler, Jun-Ichiro Hirayama, Qibin Zhao, and Motoaki Kawanabe.
+\newblock Spd domain-specific batch normalization to crack interpretable
+  unsupervised domain adaptation in eeg.
+\newblock In \emph{Advances in Neural Information Processing Systems 35}, pp.\
+  6219--6235, 2022.
+\newblock \doi{10.52202/068431-0450}.
+\newblock URL \url{https://doi.org/10.52202/068431-0450}.
+
+\bibitem[Li et~al.(2024{\natexlab{a}})Li, Kawanabe, and Kobler]{Li2024Spdim}
+Shanglin Li, Motoaki Kawanabe, and Reinmar~J. Kobler.
+\newblock Spdim: Source-free unsupervised conditional and label shift
+  adaptation in eeg.
+\newblock arXiv preprint, 2024{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2411.07249}.
+
+\bibitem[Li et~al.(2026)Li, Chu, Koç, Liu, Zhao, Kawanabe, Kawato, and
+  Ding]{Li2026Spdalign}
+Shanglin Li, Shiwen Chu, Okan Koç, Chenyu Liu, Qibin Zhao, Motoaki Kawanabe,
+  Mitsuo Kawato, and Yi~Ding.
+\newblock Spdalign: Interpretable riemannian alignment for eeg forward modeling
+  shifts.
+\newblock arXiv preprint, 2026.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2610.06315}.
+\newblock arXiv:2610.06315, preprint.
+
+\bibitem[Li et~al.(2024{\natexlab{b}})Li, Wang, Luo, Ding, and Wu]{Li2024T}
+Siyang Li, Ziwei Wang, Hanbin Luo, Lieyun Ding, and Dongrui Wu.
+\newblock T-time: Test-time information maximization ensemble for plug-and-play
+  bcis.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 71\penalty0
+  (2):\penalty0 423--432, 2024{\natexlab{b}}.
+\newblock \doi{10.1109/tbme.2023.3303289}.
+\newblock URL \url{https://doi.org/10.1109/tbme.2023.3303289}.
+
+\bibitem[Mellot et~al.(2023)Mellot, Collas, Rodrigues, Engemann, and
+  Gramfort]{Mellot2023Harmonizing}
+Apolline Mellot, Antoine Collas, Pedro L.~C. Rodrigues, Denis Engemann, and
+  Alexandre Gramfort.
+\newblock Harmonizing and aligning m/eeg datasets with covariance-based
+  techniques to enhance predictive regression modeling.
+\newblock \emph{Imaging Neuroscience}, 1, 2023.
+\newblock \doi{10.1162/imag_a_00040}.
+\newblock URL \url{https://doi.org/10.1162/imag_a_00040}.
+
+\bibitem[Muthukumaraswamy(2013)]{Muthukumaraswamy2013High}
+Suresh~D. Muthukumaraswamy.
+\newblock High-frequency brain activity and muscle artifacts in meg/eeg: a
+  review and recommendations.
+\newblock \emph{Frontiers in Human Neuroscience}, 7, 2013.
+\newblock \doi{10.3389/fnhum.2013.00138}.
+\newblock URL \url{https://doi.org/10.3389/fnhum.2013.00138}.
+
+\bibitem[Ojala \& Garriga(2009)Ojala and Garriga]{Ojala2009Permutation}
+Markus Ojala and Gemma~C. Garriga.
+\newblock Permutation tests for studying classifier performance.
+\newblock In \emph{2009 Ninth IEEE International Conference on Data Mining},
+  pp.\  908--913, 2009.
+\newblock \doi{10.1109/icdm.2009.108}.
+\newblock URL \url{https://doi.org/10.1109/icdm.2009.108}.
+
+\bibitem[Pontiggia et~al.(2024)Pontiggia, Gomez-Merino, Quiquempoix,
+  Beauchamps, Boffet, Fabries, Chennaoui, and Sauvet]{Pontiggia2024Matb}
+Anaïs Pontiggia, Danielle Gomez-Merino, Michael Quiquempoix, Vincent
+  Beauchamps, Alexis Boffet, Pierre Fabries, Mounir Chennaoui, and Fabien
+  Sauvet.
+\newblock Matb for assessing different mental workload levels.
+\newblock \emph{Frontiers in Physiology}, 15, 2024.
+\newblock \doi{10.3389/fphys.2024.1408242}.
+\newblock URL \url{https://doi.org/10.3389/fphys.2024.1408242}.
+
+\bibitem[Rahimipour \& Van~Hulle(2026)Rahimipour and
+  Van~Hulle]{Rahimipour2026Simple}
+Meysam Rahimipour and Marc Van~Hulle.
+\newblock Simple geometric recentering rivals deep sequence models for
+  cross-session eeg motor-imagery decoding.
+\newblock bioRxiv preprint, 2026.
+\newblock URL \url{https://doi.org/10.64898/2026.07.07.736991}.
+
+\bibitem[Rodrigues et~al.(2019)Rodrigues, Jutten, and
+  Congedo]{Rodrigues2019Riemannian}
+Pedro Luiz~Coelho Rodrigues, Christian Jutten, and Marco Congedo.
+\newblock Riemannian procrustes analysis: Transfer learning for
+  brain–computer interfaces.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 66\penalty0
+  (8):\penalty0 2390--2401, 2019.
+\newblock \doi{10.1109/tbme.2018.2889705}.
+\newblock URL \url{https://doi.org/10.1109/tbme.2018.2889705}.
+
+\bibitem[Roy et~al.(2022)Roy, Hinss, Darmet, Ladouce, Jahanpour, Somon, Xu,
+  Drougard, Dehais, and Lotte]{Roy2022Retrospective}
+Raphaëlle~N. Roy, Marcel~F. Hinss, Ludovic Darmet, Simon Ladouce, Emilie~S.
+  Jahanpour, Bertille Somon, Xiaoqi Xu, Nicolas Drougard, Frédéric Dehais,
+  and Fabien Lotte.
+\newblock Retrospective on the first passive brain-computer interface
+  competition on cross-session workload estimation.
+\newblock \emph{Frontiers in Neuroergonomics}, 3, 2022.
+\newblock \doi{10.3389/fnrgo.2022.838342}.
+\newblock URL \url{https://doi.org/10.3389/fnrgo.2022.838342}.
+
+\bibitem[Shenoy et~al.(2006)Shenoy, Krauledat, Blankertz, Rao, and
+  Müller]{Shenoy2006Adaptive}
+Pradeep Shenoy, Matthias Krauledat, Benjamin Blankertz, Rajesh P~N Rao, and
+  Klaus-Robert Müller.
+\newblock Towards adaptive classification for bci.
+\newblock \emph{Journal of Neural Engineering}, 3\penalty0 (1):\penalty0
+  R13--R23, 2006.
+\newblock \doi{10.1088/1741-2560/3/1/r02}.
+\newblock URL \url{https://doi.org/10.1088/1741-2560/3/1/r02}.
+
+\bibitem[Valente et~al.(2021)Valente, Castellanos, Hausfeld, De~Martino, and
+  Formisano]{Valente2021Cross}
+Giancarlo Valente, Agustin~Lage Castellanos, Lars Hausfeld, Federico
+  De~Martino, and Elia Formisano.
+\newblock Cross-validation and permutations in mvpa: Validity of permutation
+  strategies and power of cross-validation schemes.
+\newblock \emph{NeuroImage}, 238:\penalty0 118145, 2021.
+\newblock \doi{10.1016/j.neuroimage.2021.118145}.
+\newblock URL \url{https://doi.org/10.1016/j.neuroimage.2021.118145}.
+
+\bibitem[Varoquaux et~al.(2017)Varoquaux, Raamana, Engemann, Hoyos-Idrobo,
+  Schwartz, and Thirion]{Varoquaux2017Assessing}
+Gaël Varoquaux, Pradeep~Reddy Raamana, Denis~A. Engemann, Andrés
+  Hoyos-Idrobo, Yannick Schwartz, and Bertrand Thirion.
+\newblock Assessing and tuning brain decoders: Cross-validation, caveats, and
+  guidelines.
+\newblock \emph{NeuroImage}, 145:\penalty0 166--179, 2017.
+\newblock \doi{10.1016/j.neuroimage.2016.10.038}.
+\newblock URL \url{https://doi.org/10.1016/j.neuroimage.2016.10.038}.
+
+\bibitem[Vidaurre et~al.(2011)Vidaurre, Kawanabe, von Bünau, Blankertz, and
+  Müller]{Vidaurre2011Unsupervised}
+C.~Vidaurre, M.~Kawanabe, P.~von Bünau, B.~Blankertz, and K.~R. Müller.
+\newblock Toward unsupervised adaptation of lda for brain–computer
+  interfaces.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 58\penalty0
+  (3):\penalty0 587--597, 2011.
+\newblock \doi{10.1109/tbme.2010.2093133}.
+\newblock URL \url{https://doi.org/10.1109/tbme.2010.2093133}.
+
+\bibitem[Whitham et~al.(2007)Whitham, Pope, Fitzgibbon, Lewis, Clark, Loveless,
+  Broberg, Wallace, DeLosAngeles, Lillie, Hardy, Fronsko, Pulbrook, and
+  Willoughby]{Whitham2007Scalp}
+Emma~M. Whitham, Kenneth~J. Pope, Sean~P. Fitzgibbon, Trent Lewis, C.~Richard
+  Clark, Stephen Loveless, Marita Broberg, Angus Wallace, Dylan DeLosAngeles,
+  Peter Lillie, Andrew Hardy, Rik Fronsko, Alyson Pulbrook, and John~O.
+  Willoughby.
+\newblock Scalp electrical recording during paralysis: Quantitative evidence
+  that eeg frequencies above 20 hz are contaminated by emg.
+\newblock \emph{Clinical Neurophysiology}, 118\penalty0 (8):\penalty0
+  1877--1888, 2007.
+\newblock \doi{10.1016/j.clinph.2007.04.027}.
+\newblock URL \url{https://doi.org/10.1016/j.clinph.2007.04.027}.
+
+\bibitem[Wu(2025)]{Wu2025Revisiting}
+Dongrui Wu.
+\newblock Revisiting euclidean alignment for transfer learning in eeg-based
+  brain–computer interfaces.
+\newblock \emph{Journal of Neural Engineering}, 22\penalty0 (3):\penalty0
+  031005, 2025.
+\newblock \doi{10.1088/1741-2552/addd49}.
+\newblock URL \url{https://doi.org/10.1088/1741-2552/addd49}.
+
+\bibitem[Wu et~al.(2022)Wu, Xu, and Lu]{Wu2022Transfer}
+Dongrui Wu, Yifan Xu, and Bao-Liang Lu.
+\newblock Transfer learning for eeg-based brain–computer interfaces: A review
+  of progress made since 2016.
+\newblock \emph{IEEE Transactions on Cognitive and Developmental Systems},
+  14\penalty0 (1):\penalty0 4--19, 2022.
+\newblock \doi{10.1109/tcds.2020.3007453}.
+\newblock URL \url{https://doi.org/10.1109/tcds.2020.3007453}.
+
+\bibitem[Zander \& Kothe(2011)Zander and Kothe]{Zander2011Passive}
+Thorsten~O Zander and Christian Kothe.
+\newblock Towards passive brain–computer interfaces: applying
+  brain–computer interface technology to human–machine systems in general.
+\newblock \emph{Journal of Neural Engineering}, 8\penalty0 (2):\penalty0
+  025005, 2011.
+\newblock \doi{10.1088/1741-2560/8/2/025005}.
+\newblock URL \url{https://doi.org/10.1088/1741-2560/8/2/025005}.
+
+\bibitem[Zanini et~al.(2018)Zanini, Congedo, Jutten, Said, and
+  Berthoumieu]{Zanini2018Transfer}
+Paolo Zanini, Marco Congedo, Christian Jutten, Salem Said, and Yannick
+  Berthoumieu.
+\newblock Transfer learning: A riemannian geometry framework with applications
+  to brain–computer interfaces.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 65\penalty0
+  (5):\penalty0 1107--1116, 2018.
+\newblock \doi{10.1109/tbme.2017.2742541}.
+\newblock URL \url{https://doi.org/10.1109/tbme.2017.2742541}.
+
+\bibitem[Zhang \& Wu(2020)Zhang and Wu]{Zhang2020Manifold}
+Wen Zhang and Dongrui Wu.
+\newblock Manifold embedded knowledge transfer for brain-computer interfaces.
+\newblock \emph{IEEE Transactions on Neural Systems and Rehabilitation
+  Engineering}, 28\penalty0 (5):\penalty0 1117--1127, 2020.
+\newblock \doi{10.1109/tnsre.2020.2985996}.
+\newblock URL \url{https://doi.org/10.1109/tnsre.2020.2985996}.
+
+\end{thebibliography}

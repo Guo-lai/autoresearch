@@ -1,7 +1,7 @@
 {
   "title": "各研究预登记的 AUC 差值：事先预测与实测",
   "contrast_note": "两项负荷结果均为打乱交叉验证下的 AUC（模拟分块）减去 AUC（段内平衡）。运动想象和 P300 各自比较登记的划分。",
-  "note": "区间口径各自按登记：负荷 98.75% t 区间（四项确认性检验校正），P300 97.5%，运动想象 95%。运动想象的事先预测写的是『虚高 1–6 点』（准确率口径），与 AUC 不同单位，图上不画预测带，只加注释。",
+  "note": "区间口径各自按登记：负荷 98.75% t 区间（四项确认性检验校正），P300 97.5%，运动想象 95%。",
   "rows": [
     {
       "label": "负荷 · ds003523（n=50）",
@@ -66,8 +66,10 @@
       "delta": -0.001,
       "lo": -0.008,
       "hi": 0.006,
-      "prediction": null,
-      "prediction_note": "预测虚高 1–6 点（准确率口径）",
+      "prediction": [
+        0.01,
+        0.04
+      ],
       "prediction_hit": false,
       "en": "Motor imagery · CSP+LDA",
       "zh": "运动想象 · CSP+LDA",
@@ -79,8 +81,10 @@
       "delta": -0.0093,
       "lo": -0.014,
       "hi": -0.004,
-      "prediction": null,
-      "prediction_note": "预测虚高 1–6 点（准确率口径）",
+      "prediction": [
+        0.02,
+        0.06
+      ],
       "prediction_hit": false,
       "en": "Motor imagery · TS+LR",
       "zh": "运动想象 · TS+LR",

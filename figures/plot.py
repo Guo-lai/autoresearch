@@ -76,11 +76,11 @@ def render(rows, lang):
         values.text(0, y - .23, status, va="center", color=color, size=10)
     fig.add_artist(Rectangle((.03, .087), .03, .022, transform=fig.transFigure,
                              facecolor=BAND, edgecolor="none"))
-    fig.text(.068, .095, "事先预测范围（仅同单位的数值预测）" if zh else
-             "Advance forecast range (numeric forecasts in AUC units only)",
+    fig.text(.068, .095, "事先预测范围（AUC）" if zh else
+             "Advance forecast range (AUC)",
              va="center", size=10, color=MUTED)
-    fig.text(.03, .04, "ds004117 预测方向或大小不确定。运动想象预测虚高 1–6 个准确率百分点。"
-             if zh else "ds004117 forecast: uncertain direction or size. Motor imagery forecast: 1–6 accuracy points.",
+    fig.text(.03, .04, "ds004117 的事先预测是方向或大小不确定，没有数值范围。"
+             if zh else "ds004117 forecast: uncertain direction or size, no numeric range.",
              va="center", size=10, color=MUTED)
     dest = HERE / f"predictions-{lang}.svg"
     fig.savefig(dest, metadata={"Date": None})

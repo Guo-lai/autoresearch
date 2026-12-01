@@ -1,6 +1,6 @@
 # autoresearch
 
-[简体中文](README.zh-CN.md) · [How it runs](docs/how-it-runs.md) · [Architecture and iterations](docs/architecture.md) · [EEG studies and checks](docs/2026-11-27-evidence.md)
+[简体中文](README.zh-CN.md) · [Milestones](milestones/README.md) · [How it runs](docs/how-it-runs.md) · [Architecture and iterations](docs/architecture.md) · [EEG studies and checks](docs/2026-11-27-evidence.md) · [Tokens, compute and workload](docs/tokens-and-workload.md)
 
 A multi-agent system that does research autonomously on public EEG / brain–computer interface data. The agents propose questions, screen them, run and cross-review the work, and decide when to stop; the maintainer sets scope, resources and a pause switch. The Hinss2021 algorithm, the evidence audits of public BCI datasets and the auditory-imagery line were all proposed by the agents.
 
@@ -8,8 +8,9 @@ This repository holds how the system runs, how its architecture evolved, researc
 
 ## Results at a glance
 
-- **Scale**: 2,131 tickets from 12 to 25 November, 2,038 completed, 313 of them cross-vendor reviews; 163 hourly rounds, 711 paper screens, 93 provenance audits of published datasets.
+- **Scale**: 2,131 tickets from 12 to 25 November, 2,038 completed, 313 of them cross-vendor reviews; 163 hourly rounds, 711 paper screens, 93 provenance audits of published datasets. About 8.4 billion tokens over five weeks (including cache, a lower bound), 95.5% of them cache reads; 78% went to the last two phases, which opened zero new formal studies. See the [breakdown by phase](docs/tokens-and-workload.md).
 - **Findings checkable against public material**: ds003420 event onsets have an ambiguous unit; in ds005589, 48.6% of test presentations reuse an image seen in training; in ds006465, 184 of 196 deduplicated marker gaps are shorter than the 23-second trial the paper describes. See the [studies](docs/2026-11-27-evidence.md).
+- **Milestones**: the Hinss2021 manuscript (third-round draft) and three formal studies (M11 motor imagery, M13 P300, M15 workload), with advance predictions, cross-vendor reviews, analysis code and independent replication code. See [Milestones](milestones/README.md).
 - **Advance predictions**: one of six hit; all misses are on record.
 - **Status**: narrowed to the auditory-imagery line on 22 November; paused by the maintainer on 25 November. As of 27 November the first participant had passed technical preflight, with no effect estimate yet.
 

@@ -1,0 +1,427 @@
+% ERRATUM: the calibration "pre-task rest" was later found to be recorded at the END of the session.
+% Scores stand; the pre-session deployment claim does not. See ERRATUM.md in this folder.
+\documentclass{article}
+ % For LaTeX2e
+\usepackage{paper,times}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+
+\newcommand{\bwrsr}{BW-RSR}
+
+\title{Band-Wise Resting-State Re-Centering for Online Cross-Session EEG Workload Decoding: A Preregistered Held-Out Evaluation}
+\author{Anonymous authors}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+EEG decoders of mental workload degrade when a model trained in one session meets a new session of the same person. A common unsupervised remedy re-centers each session's covariance matrices on the Riemannian mean of a short resting-state recording. We study the strict online setting, in which the only new-session data is a one-minute pre-task eyes-open rest and test windows arrive one at a time. We propose band-wise resting-state re-centering (\bwrsr): broadband, theta, alpha and beta covariance views are each whitened by their own session-rest mean, and a classifier head is chosen by window length. In a preregistered test on six sealed held-out subjects of a public three-class workload dataset, \bwrsr{} improved balanced accuracy over broadband re-centering by $+2.6$ points on the released data (5/6 subjects, one-sided $p=0.011$) and by $+5.7$ points under an EMG-reduced control (6/6, $p=0.004$), meeting the preregistered positive criterion. Two deviations are disclosed: the pre-run source audit was repeated once after a scope error in the first audit, and mount isolation was replaced by source review; the sealed evaluation itself ran once. The first gain is below the preregistered smallest effect of interest, a transductive reference remains ahead, and in most episodes at least one class is almost never recognised: a short rest recording appears to carry useful, but incomplete, calibration information.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Passive brain--computer interfaces (BCIs) aim to estimate a user's cognitive state, such as mental workload, from ongoing EEG without asking the user to perform any explicit control task \citep{Zander2011Passive,Arico2017Passive,Dehais2020Neuroergonomics}. A practical obstacle is non-stationarity across recording sessions. Cap placement, electrode impedance and the user's state all change between days, so a decoder fitted on one session often fails on the next \citep{Arvaneh2013Eeg,Wu2022Transfer}. A public competition on cross-session workload estimation made this concrete: most submitted decoders stayed close to chance on a new session \citep{Roy2022Retrospective,Hinss2021Eeg}.
+
+Riemannian re-centering is one of the simplest and most effective unsupervised remedies. Each session's spatial covariance matrices are whitened by a reference mean so that the session means coincide at the identity, and a classifier is trained on the aligned matrices \citep{Zanini2018Transfer,Rodrigues2019Riemannian,He2020Transfer}. The reference mean is usually estimated from unlabelled task data of the new session. That is not available in a strictly online deployment, where test windows must be classified as they arrive. A short resting-state recording at the start of the session is available. Resting-state (RS) re-centering is therefore the natural online baseline. It matches the sessions' mean rest covariances with one whitening matrix for all frequencies, and so corrects only the part of the shift that is visible in the broadband rest mean.
+
+That assumption is unlikely to hold. Workload modulates frontal theta, parietal alpha and beta power in different directions \citep{Chikhi2022Eeg,Pontiggia2024Matb}, and session effects such as impedance changes and muscle tone also differ by frequency band \citep{Goncharova2003Emg,Muthukumaraswamy2013High}. As an intuition only: for complementary bands with uncorrelated signals the broadband covariance would be the sum of the band covariances, and band-specific changes would generally not be matched by one whitening of their sum. Our finite-order, non-exhaustive bands do not satisfy this idealisation; it is motivation, not a decomposition the method relies on. We therefore ask: \emph{when the only new-session data is a one-minute pre-task rest recording and test windows are classified one by one, does re-centering each frequency band on its own rest mean beat broadband RS re-centering, both on the released data and under an EMG-reduced control?}
+
+\textbf{Contributions.}
+\begin{itemize}
+\item We define \bwrsr, an online cross-session decoder that re-centers four covariance views (broadband, $\theta$ 4--8\,Hz, $\alpha$ 8--13\,Hz, $\beta$ 13--30\,Hz) on their own session-rest Riemannian means. Its classifier head is matched to window length: a joint logistic regression for 0.5\,s windows, and per-view experts fused with a sub-window crop model for 2\,s windows. The RS re-centering baseline shares the broadband branch (Section~\ref{sec:method}).
+\item We report a preregistered, single-shot evaluation on six held-out subjects never used for model selection, under an evaluator that enforces one-window-at-a-time prediction and checks order invariance. \bwrsr{} met the preregistered positive criterion in both gating conditions (Section~\ref{sec:sealed}). Two deviations are disclosed: the pre-run source audit was repeated once after a scope error, and mount isolation was replaced by source review; the sealed evaluation ran once (Section~\ref{sec:design}). Source code, evaluator, preregistration and run manifest are identified by hash (Supplementary Section~\ref{sec:si_repro}).
+\item We state what this does and does not establish. The gain on the released data is below the preregistered smallest effect of interest and is not excluded from reaching it. A transductive reference stays ahead. Class-recall collapse (at least one class with recall below 0.05) remains frequent. No experiment isolates per-band re-centering from the effect of adding band-limited features (Sections~\ref{sec:failure} and \ref{sec:limits}).
+\item On the selection subjects, descriptively, a joint head scored higher at 0.5\,s and sub-window crops raised the 2\,s gains; rest-dispersion matching and drift projection did not help; these comparisons do not isolate causes (Section~\ref{sec:components}).
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Riemannian alignment for EEG transfer.} Tangent-space classification of spatial covariance matrices is a standard, strong approach to EEG decoding \citep{Barachant2012Multiclass,Congedo2017Riemannian}. Re-centering each domain's covariances on its own Riemannian mean (affine transport) aligns sessions or subjects without labels \citep{Zanini2018Transfer}. Riemannian Procrustes analysis adds stretching and rotation \citep{Rodrigues2019Riemannian}, and Euclidean alignment provides a cheaper arithmetic-mean variant \citep{He2020Transfer,Wu2025Revisiting}. Related approaches include domain-specific batch normalisation on SPD manifolds \citep{Kobler2022Spd}, source-free alignment under label shift \citep{Li2024Spdim}, alignment of forward-model shifts \citep{Li2026Spdalign}, manifold-embedded transfer \citep{Zhang2020Manifold}, and harmonisation of M/EEG datasets for regression \citep{Mellot2023Harmonizing}. Recent work reports that simple geometric re-centering can rival deep sequence models across sessions \citep{Rahimipour2026Simple}. Most estimate the target reference from unlabelled target task data; we restrict it to pre-task rest.
+
+\textbf{Online adaptation.} Adaptation of BCI classifiers during use has a long history, in supervised and unsupervised forms \citep{Shenoy2006Adaptive,Vidaurre2011Unsupervised}. Adaptive Riemannian classifiers have been used in long-term training \citep{Benaroch2021Long}, and test-time entropy-based ensembles adapt without target labels \citep{Li2024T}. Continual online adaptation such as EDAPT \citep{Haxel2026Edapt} fine-tunes with trial-wise supervision and therefore needs target labels during use, which our setting does not provide. All of these accumulate information from test data, which our protocol forbids: a prediction may depend only on the calibration data and the current window (Section~\ref{sec:setting}).
+
+\textbf{Passive BCIs and workload.} Workload decoding is a central passive-BCI use case \citep{Zander2011Passive,Arico2017Passive,Dehais2020Neuroergonomics}. The dataset used here comes from a multi-session MATB study released for a cross-session competition \citep{Hinss2021Eeg,Hinss2023Open,Roy2022Retrospective}. Covariate shift between sessions in passive BCIs has been studied with unsupervised detection and Riemannian correction \citep{Germano2023Unsupervised}. Closest to our setting, \citet{Germano2026Label} detect and correct cross-session shift in a workload paradigm using only unlabelled eyes-open resting-state recordings. Rest-based session calibration is therefore not new here. Our increment is narrower: per-band rest re-centering with a window-length-dependent classifier head, evaluated under an enforced one-window-at-a-time protocol in a sealed, preregistered test with an EMG-reduced gating condition.
+
+\textbf{EMG contamination and evaluation.} Scalp EEG above roughly 20\,Hz carries substantial muscle activity, especially at temporal sites \citep{Goncharova2003Emg,Whitham2007Scalp,Muthukumaraswamy2013High,Fatourechi2007Emg}, and workload tasks may change muscle tone. We therefore gate the claim on an EMG-reduced control. On evaluation, small samples, leakage, theoretical chance levels and limited reproducibility of workload results are known pitfalls \citep{Varoquaux2017Assessing,Combrisson2015Exceeding,Brookshire2024Data,Valente2021Cross,Demirezen2024Reproducible}. We use a sealed subject split, a fixed analysis plan and a sign-flip sensitivity test that is exact under a symmetry null \citep{Ojala2009Permutation}, in the spirit of trustworthy benchmarking \citep{Jayaram2018Moabb}.
+
+\section{Problem Setting and Online Protocol}
+\label{sec:setting}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/overview_concept_r3.pdf}
+\caption{Online cross-session protocol and the \bwrsr{} decoder. (a) Fitting uses a labelled training session and the rest recordings of both sessions; the new session then supplies one task window per call. The transductive reference (grey) uses the unlabelled test task windows, which the online protocol forbids. (b) Each view is whitened by its own session-rest mean and mapped to a tangent space; the head depends on window length. The 2\,s crop branch starts from the filtered \emph{waveforms}, not from the tangent features. The RS baseline shares the dashed broadband branch.}
+\label{fig:overview}
+\end{figure}
+
+\textbf{Data.} We use the Hinss2021 passive-BCI dataset \citep{Hinss2021Eeg,Hinss2023Open}. Participants performed the MATB task at three difficulty levels (easy, medium, difficult; three balanced classes) in two labelled sessions. The released preprocessing gives 2\,s epochs at 250\,Hz on 61 channels, band-limited to 1--40\,Hz, average-referenced and cleaned with SOBI and ICLabel. Windows are consecutive non-overlapping crops of these epochs, either 0.5\,s (125 samples) or 2\,s (500 samples). Each session also contains a one-minute eyes-open resting-state block recorded before the task blocks.
+
+\textbf{Episodes.} The following protocol is specified by the task and enforced by its evaluator. An episode is defined by a subject, a direction (session 1$\to$2 or 2$\to$1), a condition and a window length. The decoder receives (i) the labelled task windows of the training session, where each class is one contiguous recording block; (ii) the training session's rest windows; and (iii) the test session's rest windows. It is then fitted once. Afterwards each test-session task window is sent alone, in an order drawn from operating-system entropy, with no index, block, label or time information. Every episode runs twice in fresh containers with two independent orders; for every window the predicted classes must be identical and the probabilities must agree within $10^{-6}$. This finite check detects order dependence only under the two orders actually drawn and cannot by itself prove that no state is kept, so the preregistration adds a pre-run source audit for accumulation over test windows (Section~\ref{sec:design}). In the frozen source, prediction only reads the state fixed at fit time and writes nothing (Supplementary Table~\ref{tab:si_code}). Data from other subjects, deep networks and the unlabelled third session are excluded.
+
+\textbf{Conditions.} In the \emph{main} condition the decoder receives the released 61-channel data. In \emph{EMG control~2} the evaluator removes the eight temporal channels FT7, FT8, FT9, FT10, T7, T8, TP7 and TP8 and low-passes every window on its own at 25\,Hz (zero-phase 8th-order Butterworth). The decoder receives only the 53-channel filtered windows. This control attenuates, but does not remove, high-frequency and temporal-site content that is likely to contain muscle activity \citep{Goncharova2003Emg,Whitham2007Scalp}.
+
+\textbf{Endpoint.} Per episode we compute balanced accuracy over all test-session task windows. Chance is $1/3$. For subject $s$ and condition $c$ the score is the mean over two directions and two window lengths, and the contrast is the paired difference $\Delta_c(s)=\mathrm{score}_c(\text{\bwrsr})-\mathrm{score}_c(\text{RS})$.
+
+\section{Method: Band-Wise Resting-State Re-Centering}
+\label{sec:method}
+
+\subsection{Design rationale}
+RS re-centering whitens each session by the mean $\bar R$ of its own rest covariances, $C \mapsto \bar R^{-1/2} C \bar R^{-1/2}$, so that every session's whitened rest mean is the identity \citep{Zanini2018Transfer}. This matches first-order rest statistics; it does not in general undo the session change. Suppose the change were a congruence $C \mapsto A C A^\top$ acting identically on rest and task, so that the rest means satisfy $\bar R_1 = A \bar R_0 A^\top$. The whitened covariances of the two sessions then still differ by $Q=\bar R_1^{-1/2} A \bar R_0^{1/2}$, which is orthogonal but not the identity. For example, if the rest covariance is the identity in both sessions and $A$ is a rotation, whitening changes nothing. Residual rotations of this kind are why Procrustes-type methods add a rotation step and why recent work separates mean matching from rotation correction \citep{Rodrigues2019Riemannian,Li2026Spdalign}. Rest and task may also shift differently, which no rest reference can reveal. RS re-centering can therefore reduce part of the session shift, not remove it.
+
+\bwrsr{} applies the same mean matching separately to each band view. If, for example, rest alpha power over posterior sites and rest beta power over temporal sites change differently between sessions, each band view's rest mean is matched with its own whitening rather than with one broadband matrix. Residual rotations and rest--task mismatch remain uncorrected in every view. That per-band mean matching helps is our working hypothesis. The held-out test evaluates the full method against broadband RS re-centering, and it does not isolate this mechanism (Section~\ref{sec:limits}).
+
+The second design concern is sample size. With $C$ channels a tangent vector has $d=C(C+1)/2$ entries, which is 1891 for the 61 main-condition channels. Four views give $4d$ features. A 2\,s window yields a quarter as many training windows as a 0.5\,s window from the same recording, so a joint linear model on concatenated views is far more over-parameterised for long windows. Because labels coincide with contiguous recording blocks, within-session cross-validation cannot tune regularisation reliably; we therefore fix all hyperparameters and choose a head whose effective capacity matches the window length, which is known before fitting.
+
+\subsection{Band views and per-view rest whitening}
+Let $x\in\mathbb{R}^{C\times T}$ be a window. We form four views $x^{(v)}$, $v\in\{\text{bb},\theta,\alpha,\beta\}$. The broadband view is the window itself. The band views apply a zero-phase Butterworth band-pass (4--8, 8--13, 13--30\,Hz) to each window on its own, so no filter state crosses window boundaries. For every view we compute an oracle-approximating shrinkage (OAS) covariance $S^{(v)}(x)$ (filter and estimator details in Supplementary Section~\ref{sec:si_impl}). For session $\sigma\in\{\text{train},\text{test}\}$ let $\bar R^{(v)}_\sigma$ be the Riemannian (affine-invariant) mean of the view-$v$ covariances of that session's rest windows. The whitened covariance is
+\begin{equation}
+\tilde S^{(v)}(x) = \big(\bar R^{(v)}_\sigma\big)^{-1/2}\, S^{(v)}(x)\, \big(\bar R^{(v)}_\sigma\big)^{-1/2}.
+\end{equation}
+Training windows use $\bar R_{\text{train}}$ and test windows use $\bar R_{\text{test}}$. Both rest means are computed at fit time, before any test task window is seen.
+
+\subsection{Tangent features}
+For each view we compute a reference $G^{(v)}$ from the whitened training covariances. For the broadband view this is the Riemannian mean, as in RS re-centering. For band views it is the cheaper log-Euclidean mean, $\exp\big(\tfrac1n\sum_i\log \tilde S_i\big)$, for runtime reasons. The feature vector is
+\begin{equation}
+z^{(v)}(x) = \operatorname{upper}\Big(\log\big( G^{(v)-1/2}\, \tilde S^{(v)}(x)\, G^{(v)-1/2}\big)\Big),
+\end{equation}
+where $\operatorname{upper}$ stacks the upper triangle and weights off-diagonal entries by $\sqrt2$ \citep{Barachant2012Multiclass}.
+
+\subsection{Window-length-dependent heads}
+All classifiers are multinomial $\ell_2$-regularised logistic regressions with $C_{\text{reg}}=1$.
+
+\emph{Short windows (0.5\,s): joint head.} One logistic regression is fitted on the concatenation $[z^{(\text{bb})}, z^{(\theta)}, z^{(\alpha)}, z^{(\beta)}]$.
+
+\emph{Long windows (2\,s): per-view experts plus crop model.} One logistic regression $p_v(y\mid x)$ is fitted per view. They are combined as a product of experts, $\ell_{\text{long}}(y)=\tfrac14\sum_v \log p_v(y\mid x)$, so that views cannot co-adapt during fitting. In addition, each of the four full-length filtered views of a 2\,s window (broadband and three bands) is cut into $K=4$ consecutive non-overlapping 0.5\,s crops; the crop branch thus starts from waveforms, not from the tangent features above. Crops are whitened by the Riemannian mean of the same session's rest \emph{crops} of that view and mapped to a tangent space at the log-Euclidean mean of the whitened training crops. One joint logistic regression $q$ is fitted on the concatenated four-view crop vectors, with each window's label repeated for its crops. A test window's crop log-probabilities are averaged over its own crops, $\ell_{\text{sub}}(y)=\tfrac1K\sum_k \log q(y\mid x_k)$, and fused with fixed equal weights:
+\begin{equation}
+p(y\mid x) = \operatorname{softmax}_y\big(0.5\,\ell_{\text{long}}(y) + 0.5\,\ell_{\text{sub}}(y)\big).
+\end{equation}
+The fusion weight was fixed, not tuned; the only metadata used is the window length, which the protocol permits.
+
+\subsection{Compared lines}
+\textbf{RS re-centering} (baseline) uses OAS covariances of the broadband window whitened by each session's rest Riemannian mean, a tangent space at the Riemannian mean of the whitened training covariances, and logistic regression with $C_{\text{reg}}=1$. \bwrsr{} shares this broadband branch but reduces to the baseline only if both the band views and the 2\,s crop branch (with its log-Euclidean reference and 0.5/0.5 fusion) are switched off. \textbf{No alignment} uses the same tangent space and classifier without whitening. The \textbf{transductive reference} whitens each session by the Riemannian mean of its own task windows, including all unlabelled test windows at once. It is inadmissible online and shows how much session shift remains uncorrected. The evaluator computes these three lines on the same episode arrays.
+
+\section{Preregistered Evaluation Design}
+\label{sec:design}
+
+\textbf{Split and selection.} The split and decision rule below are those of the task's preregistered analysis plan, described as specified there. The protocol divides the 15 subjects into two planes. Six subjects (P05, P06, P08, P09, P11, P15) form a sealed plane, and nine form a search plane. Model development used only the search plane. Six configurations of the \bwrsr{} family were each evaluated once there. The configuration with the largest worst-condition gain over RS re-centering, $\min(\bar\Delta_{\text{main}},\bar\Delta_{\text{ctrl2}})$, was frozen. That configuration is the method of Section~\ref{sec:method}, and it was run once on the sealed plane. The sealed plane has $6\times2\times2\times2=48$ episodes, and each episode runs twice for the order-invariance check.
+
+\textbf{Pre-run audit and two deviations.} Before the sealed run, the plan requires a reading of the promoted program's source for embedded cross-subject statistics, branches on seed or subject identity, and accumulation over test windows; any finding makes the outcome invalid. (i) \emph{The audit was repeated once.} The first, automated audit returned FAIL and the run was marked invalid. Its only adverse finding concerned reports that the evaluator and the search pipeline had written into the candidate directory, not the program source: the audit had been given the whole directory, an error in its input scope. The FAIL verdict and the invalid marker are preserved. Three independent LLM reviewers agreed on one binding re-audit of the source only, under conditions fixed in advance (candidate locked by its digest and verified unchanged; sealed evaluation verifiably not started; one run in a fresh context with a neutral prompt). It returned PASS. (ii) \emph{Mount isolation was replaced by source review}, because the evaluator refuses to run if files are removed from the digest-locked directory; the re-audit verified that the source performs no file, directory or network access. Thus the \emph{audit} ran twice, the \emph{sealed evaluation} exactly once; its first and only metrics are reported below. The re-audit is a procedural correction agreed after the fact, not a right granted by the preregistration (full record: Supplementary Section~\ref{sec:si_deviation}).
+
+\textbf{Decision rule.} For each gating condition $c\in\{\text{main},\text{ctrl2}\}$ the plan specifies a one-sided paired $t$-test of $\Delta_c$ over the six subjects ($H_1$: mean $>0$, $\alpha=0.05$) and a one-sided upper bound $U_c=\bar\Delta_c+t_{0.975,5}\,\mathrm{sd}/\sqrt6$. The two bounds are simultaneous at 95\%. The plan sets the smallest effect of interest (SESOI) to 0.04. The outcome is \emph{positive} if both $p_c<0.05$, which shows an improvement above zero in both conditions but not one of at least 0.04. It is \emph{negative} if not positive and $U_{\text{main}}<0.04$ or $U_{\text{ctrl2}}<0.04$, and \emph{inconclusive} otherwise. An evaluation that violates the protocol or fails the order-invariance check is \emph{invalid}. A one-sided sign-flip test over all 64 sign assignments is a sensitivity analysis with no decision role; it is exact only under the null that each subject's difference is symmetric about zero, not an unconditional robustness guarantee.
+
+\textbf{Secondary, descriptive quantities.} We also report per-window results; EMG control~1 (25--40\,Hz log-power of the eight temporal channels, aligned like each line); block-level label-permutation ranks; and a class-collapse rate. The class-collapse rate is the fraction of episodes in which at least one class has recall below 0.05; we derived it from the recorded confusion matrices, and it was not preregistered.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Sealed held-out test}
+\label{sec:sealed}
+
+The sealed evaluation completed all 48 episodes. The two independent test orders gave identical outputs (maximum absolute probability difference 0), and the decoder used 1711\,s of the 3480\,s candidate wall-clock budget. % @evidence[[paper_data.json#final.metric.consistency_max_abs_diff]] @evidence[[analysis/derived_stats.json#sealed.evaluator]]
+The preregistered outcome is \emph{positive} (qualified; outcome code 3). % @evidence[[paper_data.json#final.qualification.outcome]] @evidence[[paper_data.json#final.metric.verdict_code]]
+Table~\ref{tab:sealed} and Figure~\ref{fig:sealed} summarise the result.
+
+\begin{table}[t]
+\centering
+\caption{Sealed held-out test (6 subjects, 48 episodes). Left: window-averaged balanced accuracy of each line. Right: the preregistered paired contrast \bwrsr{} $-$ RS re-centering. $U$ is the one-sided 97.5\% upper bound and SESOI $=0.04$. $^\dagger$The transductive reference uses unlabelled test task windows and is not admissible online.}
+\label{tab:sealed}
+\vspace{3pt}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lcccc@{\hspace{10pt}}cccccc}
+\toprule
+ & \multicolumn{4}{c}{Balanced accuracy} & \multicolumn{6}{c}{$\Delta$ (\bwrsr{} $-$ RS)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-11}
+Condition & None & RS & \bwrsr & Trans.$^\dagger$ & mean & sd & improved & $p_t$ & $p_{\text{flip}}$ & $U$ \\
+\midrule
+Main & 0.430 & 0.451 & \textbf{0.477} & 0.538 & $+$0.026 & 0.019 & 5/6 & 0.011 & 0.031 & 0.046 \\
+EMG ctrl 2 & 0.365 & 0.417 & \textbf{0.474} & 0.503 & $+$0.057 & 0.033 & 6/6 & 0.004 & 0.016 & 0.091 \\
+\bottomrule
+\end{tabular}
+% @evidence[[paper_data.json#final.metric.cand_main]] @evidence[[paper_data.json#final.metric.rs_main]] @evidence[[paper_data.json#final.metric.p_main]] @evidence[[paper_data.json#final.metric.ub_main]] @evidence[[paper_data.json#final.metric.signflip_p_main]] @evidence[[analysis/derived_stats.json#sealed.delta]]
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/sealed_main_result.pdf}
+\caption{Sealed held-out result. (a) Per-subject paired gain of \bwrsr{} over RS re-centering (window-averaged balanced accuracy). Black bar: mean; whisker to ``U'': one-sided 97.5\% upper bound; dashed line: SESOI $=0.04$. (b) Balanced accuracy of the four lines in each condition $\times$ window cell, shown as points (the axis does not start at zero, so no bar lengths are implied). Dotted line: chance ($1/3$). $^\dagger$Inadmissible reference using unlabelled test task windows.}
+\label{fig:sealed}
+\end{figure}
+
+\textbf{Main condition.} \bwrsr{} reached 0.477 window-averaged balanced accuracy against 0.451 for RS re-centering. The paired gain was $+0.026$ (sd 0.019). It was positive in 5 of 6 subjects, with $p=0.011$ for the one-sided $t$-test and $p=0.031$ for the sign-flip test. % @evidence[[paper_data.json#final.metric.delta_main]] @evidence[[paper_data.json#final.metric.signflip_p_main]]
+The one subject without a gain lost 0.007 (Figure~\ref{fig:sealed}a). % @evidence[[analysis/derived_stats.json#sealed.delta.main.deltas]]
+The upper bound $U_{\text{main}}=0.046$ lies above the SESOI while the mean lies below it. The data therefore neither confirm nor exclude a gain of SESOI size on the released data.
+
+\textbf{EMG control 2.} \bwrsr{} reached 0.474 against 0.417 for RS re-centering. The gain was $+0.057$ (sd 0.033) and was positive in all six subjects ($p=0.004$, sign-flip $p=0.016$, the smallest value attainable with six subjects), with $U_{\text{ctrl2}}=0.091$. % @evidence[[paper_data.json#final.metric.delta_ctrl2]] @evidence[[paper_data.json#final.metric.p_ctrl2]] @evidence[[paper_data.json#final.metric.ub_ctrl2]]
+The mean exceeds the SESOI, but the test is against zero, not 0.04.
+
+\textbf{Per window.} The gain appeared in all four condition $\times$ window cells (Figure~\ref{fig:sealed}b). In the main condition \bwrsr{} scored 0.471 vs.\ 0.444 at 0.5\,s and 0.483 vs.\ 0.459 at 2\,s. Under control~2 it scored 0.464 vs.\ 0.414 and 0.483 vs.\ 0.421. % @evidence[[paper_data.json#final.metric.cand_main_w05]] @evidence[[paper_data.json#final.metric.cand_ctrl2_w2]]
+Neither window length alone carries the result (Supplementary Table~\ref{tab:si_window}).
+
+\textbf{Context.} Rest alignment alone is not uniformly helpful: RS re-centering exceeded no alignment by 0.022 on average in the main condition but only in 3 of 6 subjects, and by 0.052 under control~2 (5 of 6). % @evidence[[analysis/derived_stats.json#sealed.delta_rs_vs_plain]]
+The transductive reference exceeded RS re-centering by 0.087 (main) and 0.085 (control~2). \bwrsr{} thus closes about 30\% (main) and 66\% (control~2) of the group-level gap between RS re-centering and this inadmissible reference. % @evidence[[analysis/derived_stats.json#sealed.gap_closed]] @evidence[[paper_data.json#final.metric.trans_main]]
+Per-subject ratios are unstable (for one subject the transductive line falls below RS re-centering under control~2), so we report only the group ratio.
+
+\subsection{Robustness to the EMG-reduced control}
+\label{sec:emg}
+
+Control~2 reduced the accuracy of every reference line: RS re-centering fell from 0.451 to 0.417, no alignment from 0.430 to 0.365, and the transductive reference from 0.538 to 0.503. \bwrsr{} stayed nearly unchanged (0.477 to 0.474; Supplementary Figure~\ref{fig:robust}a). % @evidence[[paper_data.json#final.metric.rs_ctrl2]] @evidence[[paper_data.json#final.metric.plain_ctrl2]] @evidence[[paper_data.json#final.metric.cand_ctrl2]]
+The advantage over RS re-centering is therefore larger, not smaller, once the most muscle-prone channels and frequencies are attenuated. A plausible but untested reading (no per-view accuracies were recorded) is that the $\theta$ and $\alpha$ views carry workload information independent of high-frequency temporal activity, whereas RS re-centering relies more on broadband structure that control~2 removes.
+
+A caveat: EMG control~1, a 25--40\,Hz log-power feature of the eight temporal channels, decodes workload at 0.466, 0.495 and 0.540 balanced accuracy when aligned like no alignment, RS re-centering and the transductive reference, respectively (main condition). % @evidence[[paper_data.json#final.metric.emg_plain]] @evidence[[paper_data.json#final.metric.emg_rs]] @evidence[[paper_data.json#final.metric.emg_trans]]
+The RS-aligned muscle-band proxy alone thus exceeds the main-condition accuracy of \bwrsr, so muscle-band activity is workload-correlated in this dataset \citep{Goncharova2003Emg,Muthukumaraswamy2013High}. Because the 25\,Hz low-pass of control~2 attenuates but does not remove high-frequency content, we claim robustness to this operational control, not freedom from muscle contributions.
+
+\subsection{Which components matter: evidence from the selection subjects}
+\label{sec:components}
+
+The sealed test evaluates the full method only. To see which components carry the gain we compare the six configurations evaluated on the nine search subjects (72 episodes each); these subjects were also used for selection, so the comparisons are descriptive and adaptive, not confirmatory. All configurations share the four rest-whitened band views and differ in the head and two optional additions (Figure~\ref{fig:components}; full numbers in Supplementary Table~\ref{tab:si_components}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/component_attribution_search.pdf}
+\caption{Gain over RS re-centering by head type and window length on the nine search subjects (adaptive: these subjects were also used for model selection). Bars: mean paired gain. Whiskers: per-subject sd. Labels: subjects improved out of 9. All heads use the same four rest-whitened band views. \bwrsr{} uses the joint head at 0.5\,s, so its 0.5\,s bars equal the joint head's. At 2\,s it adds the sub-window crop model to the per-view head.}
+\label{fig:components}
+\end{figure}
+
+
+\textbf{Short windows favour a joint head; long windows do not.} At 0.5\,s the joint logistic regression on the concatenated views gave $+0.020$ (8/9 subjects) in the main condition and $+0.036$ (7/9) under control~2. The per-view product of experts gave only $+0.008$ and $+0.021$. At 2\,s the order reversed in the main condition. The joint head fell below RS re-centering ($-0.005$, 2/9 improved), while the per-view head gave $+0.011$ (6/9). % @evidence[[analysis/derived_stats.json#search.joint.cells]] @evidence[[analysis/derived_stats.json#search.perview.cells]]
+Under control~2 at 2\,s the two heads were essentially tied ($+0.019$, 6/9 vs.\ $+0.020$, 5/9; per-subject sd 0.045--0.048). The main-condition reversal is consistent with, but does not demonstrate, the sample-size argument of Section~\ref{sec:method}; no overfitting diagnostic was recorded.
+
+\textbf{Sub-window crops help long windows.} Adding the crop model to the per-view head at 2\,s raised the main-condition gain from $+0.011$ to $+0.021$ and the control~2 gain from $+0.020$ to $+0.039$, without changing the number of improved subjects in the main condition (6/9). % @evidence[[analysis/derived_stats.json#search.method.cells]]
+The crop model fits a joint head at the 0.5\,s dimensionality with four times as many training rows, the regime in which the joint head scored higher; given the large per-subject spread at 2\,s (Figure~\ref{fig:components}), these differences are suggestive, not established.
+
+\textbf{Matching higher-order rest statistics or removing slow drift did not help.} Neither a rest-dispersion stretch nor a projection removing slow within-block drift raised the gains; results, definitions and the likely reason are in Supplementary Section~\ref{sec:si_components}. % @evidence[[analysis/derived_stats.json#search.switched_stretch.cells]] @evidence[[analysis/derived_stats.json#search.method_drift.cells]]
+
+\textbf{Search and sealed point estimates.} \bwrsr{} gained $+0.020$ (main, 8/9) and $+0.037$ (control~2, 6/9) on the search subjects, and $+0.026$ and $+0.057$ on the sealed subjects. % @evidence[[analysis/derived_stats.json#search.method.delta]] @evidence[[paper_data.json#result.best_correct_score]]
+The sealed point estimates are higher; this single comparison can neither estimate nor exclude optimistic bias from selecting among six configurations, and we draw no conclusion about selection bias from it.
+
+\subsection{What remains: class-recall collapse}
+\label{sec:failure}
+
+Balanced accuracies near 0.47 hide a frequent failure. In 28 of the 48 sealed episodes (58\%), \bwrsr{} recognised almost none of the windows of at least one class (recall below 0.05; Supplementary Figure~\ref{fig:robust}b). We call this class-recall collapse. It does not imply that the decoder output only one class; it may still separate the remaining classes. We did not compute a separate criterion for single-class output. The rate was 34/48 for RS re-centering, 36/48 for no alignment and only 6/48 for the transductive reference. % @evidence[[analysis/derived_stats.json#sealed.collapse_count]]
+A block-level permutation diagnostic agrees: the true assignment of labels to the three test blocks was strictly the best of the six possible assignments in 22/48 episodes for \bwrsr, 18/48 for RS re-centering, 10/48 for no alignment and 33/48 for the transductive reference (Supplementary Section~\ref{sec:si_emg}). % @evidence[[analysis/derived_stats.json#sealed.block_perm_rank1_count]]
+The transductive line differs from the rest-based lines mainly in its reference mean and avoids most collapses, so most of its advantage appears to come from correcting a residual first-order shift of the task data that pre-task rest does not reveal. Possible sources are changes between rest and task, or within the task, in arousal, posture or muscle tone. \bwrsr{} reduces collapse relative to RS re-centering but leaves this shift largely in place.
+
+\section{Limitations}
+\label{sec:limits}
+
+\textbf{Sample size and effect size.} The confirmatory test uses six subjects. The positive outcome establishes an improvement above zero in both conditions, not one of at least the SESOI; in the main condition the mean gain ($+0.026$) is below 0.04 and the upper bound (0.046) is above it. The $t$-test assumes approximately normal differences. The sign-flip test agrees; it is exact only under the null that each difference is symmetric about zero, and it has a floor of $1/64$.
+
+\textbf{Mechanism not isolated.} No configuration re-centers the band-limited views with a single broadband rest mean. We therefore cannot separate the contribution of per-band re-centering from that of simply adding band-limited features to the tangent representation. The design rationale in Section~\ref{sec:method} is a hypothesis consistent with the results, not a demonstrated cause, and the component comparisons in Section~\ref{sec:components} (selection subjects, sequential, large per-subject spread) do not support causal attribution to individual components.
+
+\textbf{Remaining shift and collapse.} \bwrsr{} closes only part of the gap to the transductive reference and collapse remains common, so for many episodes the decoder is not yet useful for monitoring.
+
+\textbf{Muscle activity and block structure.} Control~2 is an operational definition, and the temporal muscle-band proxy decodes workload well on its own. Classes coincide with contiguous recording blocks in both sessions, so any slow non-stationarity is confounded with workload level, for all lines including the references.
+
+\textbf{Scope.} One dataset, three ordered classes, two window lengths, fixed hyperparameters ($C_{\text{reg}}=1$, equal fusion weights, three fixed bands) and within-subject transfer between two sessions; other paradigms, subjects and longer gaps were not tested.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked whether per-band re-centering on pre-task rest improves strictly online cross-session workload decoding over broadband RS re-centering. In a preregistered, single-shot test on six held-out subjects (with two disclosed deviations: the pre-run source audit was repeated once, and mount isolation was replaced by source review), \bwrsr{} improved window-averaged balanced accuracy by 2.6 points on the released data and by 5.7 points under an EMG-reduced control, and so met the preregistered positive criterion in both conditions. Its accuracy changed little under the EMG-reduced control, while the RS baseline lost accuracy. The effect is modest: on the released data it is below the preregistered smallest effect of interest, a transductive reference remains clearly ahead, and in most episodes at least one class is almost never recognised (recall below 0.05).
+
+A short rest recording may thus carry useful frequency-specific calibration information, but not enough to recover the task-time shift; the mechanism has not been isolated. Two next steps follow: an arm that adds band views but uses a single broadband rest reference, to test the mechanism, and admissible ways to reduce class-recall collapse without test-time accumulation.
+
+% IMPORTANT: \clearpage flushes all pending floats before references so that
+% body-page counting excludes reference-only pages.  Do NOT remove.
+\clearpage
+\bibliography{references}
+\bibliographystyle{paper}
+
+\clearpage
+\appendix
+\section{Supplementary Information}
+
+\subsection{Robustness and class-recall collapse figure}
+\label{sec:si_robust}
+
+Figure~\ref{fig:robust} shows the line-wise accuracies of Table~\ref{tab:sealed} for the two conditions and the class-recall collapse counts of Section~\ref{sec:failure} (moved here from the main text for space).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/robustness_and_failure_modes.pdf}
+\caption{Robustness and remaining failure mode on the sealed plane. (a) Window-averaged balanced accuracy in the main condition and under EMG control~2 for each line. Dotted line: chance. (b) Class-recall collapse rate: the fraction of the 48 episodes in which at least one class has recall below 0.05. This does not mean the decoder outputs a single class; the other classes may still be separated. $^\dagger$Inadmissible transductive reference.}
+\label{fig:robust}
+\end{figure}
+
+\subsection{Per-subject sealed results}
+\label{sec:si_subject}
+
+Table~\ref{tab:si_subject} lists window-averaged balanced accuracy per sealed subject. Each entry averages two directions and two window lengths (four episodes). % @evidence[[analysis/derived_stats.json#sealed.per_subject]]
+
+\begin{table}[h]
+\centering
+\caption{Per-subject window-averaged balanced accuracy on the sealed plane. $\Delta$ = \bwrsr{} $-$ RS re-centering. $^\dagger$Inadmissible transductive reference.}
+\label{tab:si_subject}
+\vspace{3pt}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{l ccccc @{\hspace{8pt}} ccccc}
+\toprule
+ & \multicolumn{5}{c}{Main} & \multicolumn{5}{c}{EMG control 2} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Subject & None & RS & \bwrsr & Trans.$^\dagger$ & $\Delta$ & None & RS & \bwrsr & Trans.$^\dagger$ & $\Delta$ \\
+\midrule
+P05 & 0.414 & 0.477 & 0.512 & 0.497 & $+$0.035 & 0.416 & 0.446 & 0.498 & 0.486 & $+$0.052 \\
+P06 & 0.454 & 0.408 & 0.428 & 0.576 & $+$0.020 & 0.358 & 0.420 & 0.446 & 0.605 & $+$0.025 \\
+P08 & 0.488 & 0.581 & 0.631 & 0.655 & $+$0.050 & 0.405 & 0.505 & 0.610 & 0.574 & $+$0.104 \\
+P09 & 0.330 & 0.450 & 0.443 & 0.480 & $-$0.007 & 0.307 & 0.418 & 0.441 & 0.416 & $+$0.024 \\
+P11 & 0.386 & 0.347 & 0.381 & 0.497 & $+$0.034 & 0.366 & 0.339 & 0.385 & 0.457 & $+$0.046 \\
+P15 & 0.505 & 0.445 & 0.467 & 0.522 & $+$0.021 & 0.338 & 0.376 & 0.464 & 0.478 & $+$0.088 \\
+\midrule
+Mean & 0.430 & 0.451 & 0.477 & 0.538 & $+$0.026 & 0.365 & 0.417 & 0.474 & 0.503 & $+$0.057 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two observations qualify the group means. First, for P06, P11 and P15 RS re-centering was \emph{below} no alignment in the main condition, so rest alignment is not uniformly beneficial even before band views are added. Second, in four of the twelve subject--condition cells (P05 in both conditions, P08 and P09 under control~2) \bwrsr{} exceeded the inadmissible transductive reference, while for P06 it remained far below it. The size of the residual task-time shift varies strongly between subjects.
+
+\subsection{Per-window sealed statistics}
+\label{sec:si_window}
+
+The analysis plan lists per-window contrasts as secondary results. Table~\ref{tab:si_window} applies the same statistics to each window length separately. These are descriptive and have no decision role. % @evidence[[analysis/derived_stats.json#sealed.delta_window]]
+
+\begin{table}[h]
+\centering
+\caption{Per-window paired contrast \bwrsr{} $-$ RS re-centering on the sealed plane (6 subjects; each subject averages two directions). $p_t$: one-sided paired $t$-test; $U$: one-sided 97.5\% upper bound.}
+\label{tab:si_window}
+\vspace{3pt}
+\small
+\begin{tabular}{llccccc}
+\toprule
+Condition & Window & mean $\Delta$ & sd & improved & $p_t$ & $U$ \\
+\midrule
+Main & 0.5\,s & $+$0.027 & 0.028 & 5/6 & 0.033 & 0.057 \\
+Main & 2\,s & $+$0.024 & 0.014 & 6/6 & 0.004 & 0.039 \\
+EMG ctrl 2 & 0.5\,s & $+$0.050 & 0.036 & 6/6 & 0.009 & 0.088 \\
+EMG ctrl 2 & 2\,s & $+$0.063 & 0.040 & 6/6 & 0.006 & 0.105 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Full component table on the search subjects}
+\label{sec:si_components}
+
+Table~\ref{tab:si_components} lists all six configurations evaluated on the search subjects. All six configurations completed every search-plane episode within the time budget and passed the order-invariance check. % @evidence[[paper_data.json#result.total_evaluated_programs]] @evidence[[analysis/derived_stats.json#search]]
+The search-plane RS baseline scored 0.440 (main) and 0.411 (control~2) on these subjects, and the transductive reference scored 0.525 and 0.535. % @evidence[[analysis/derived_stats.json#search_reference_lines]]
+
+\begin{table}[h]
+\centering
+\caption{Search-plane configurations (9 subjects; adaptive, because these subjects were used for model selection, so this is descriptive attribution, not confirmatory evidence). Entries: mean $\pm$ per-subject sd of the paired gain over RS re-centering, with subjects improved out of 9 in parentheses. ``Switched'' uses the joint head at 0.5\,s and the per-view head at 2\,s. Last column: selection criterion $\min(\bar\Delta_{\text{main}},\bar\Delta_{\text{ctrl2}})$, each $\bar\Delta$ averaged over both windows.}
+\label{tab:si_components}
+\vspace{3pt}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Main} & \multicolumn{2}{c}{EMG ctrl 2} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Configuration & 0.5\,s & 2\,s & 0.5\,s & 2\,s & worst \\
+\midrule
+Joint head & $.020\pm.015$ (8) & $-.005\pm.019$ (2) & $.036\pm.033$ (7) & $.019\pm.045$ (6) & .008 \\
+Per-view head & $.008\pm.011$ (7) & $.011\pm.017$ (6) & $.021\pm.024$ (8) & $.020\pm.048$ (5) & .009 \\
+Switched head & $.020\pm.015$ (8) & $.011\pm.017$ (6) & $.036\pm.033$ (7) & $.020\pm.048$ (5) & .015 \\
+\quad + rest-disp.\ stretch & $.019\pm.015$ (8) & $.006\pm.018$ (6) & $.035\pm.035$ (8) & $.019\pm.047$ (5) & .013 \\
+\textbf{\bwrsr} (switched + crops) & $.020\pm.015$ (8) & $.021\pm.031$ (6) & $.036\pm.033$ (7) & $.039\pm.071$ (5) & \textbf{.020} \\
+\quad + drift projection & $-.001\pm.028$ (3) & $-.003\pm.036$ (4) & $.017\pm.034$ (5) & $.021\pm.069$ (4) & $-$.002 \\
+\bottomrule
+\end{tabular}
+% @evidence[[analysis/derived_stats.json#search]] @evidence[[paper_data.json#result.top_program_01]] @evidence[[paper_data.json#result.top_program_06]]
+\end{table}
+
+\textbf{Rest-dispersion stretch and drift projection.} The rest-dispersion stretch raises the test session's whitened covariances to the power $\mathrm{clip}(\sqrt{d_{\text{train}}/d_{\text{test}}},0.5,2)$, where $d$ is the mean squared Riemannian distance of each session's whitened rest windows to the identity. This matches second-order rest dispersion in the spirit of Riemannian Procrustes analysis \citep{Rodrigues2019Riemannian}. It lowered the 2\,s main gain from $+0.011$ to $+0.006$ and left the other cells essentially unchanged. The drift projection removes from all tangent features the subspace spanned by slow within-block drift (deviations of eight contiguous segment means from their class-block mean). It reduced the main-condition gain to about zero ($-0.001$ and $-0.003$; 3/9 and 4/9 subjects improved). Because training classes are contiguous blocks, slow drift and class are confounded, so projecting out drift directions probably also removes class information. Within this family, modelling more of the shift than the per-band rest mean did not help.
+
+\subsection{Pre-run audit and deviations: full record}
+\label{sec:si_deviation}
+
+This section gives the full record of the two deviations summarised in Section~\ref{sec:design}, as required by the plan's Changes section. Times are UTC on 2026-10-30; hashes are listed in Supplementary Section~\ref{sec:si_repro}.
+
+\emph{(i) The audit was repeated once.} The first audit (19:53), run automatically by an LLM code reviewer, returned FAIL, and the pipeline marked the run invalid. Its only adverse finding cited files that the evaluator and the search pipeline had written into the candidate directory during the search (metrics, rubric and evidence reports, analysis tables), not the program source. The audit snapshot had packaged the whole directory, and its prompt stated that nothing else was in it. Its two other items (identity branches, accumulation) were judged clean. Three LLM reviewers from three model vendors (one of them the coordinating agent), answering independently without seeing each other's answers, classified this as an error in the audit's input scope rather than a finding about the source, and agreed on one corrective re-audit under conditions fixed in advance. The candidate was locked by its tree digest and verified byte-identical to the first audit snapshot. The sealed evaluation was verified not to have started (only zero-episode dry runs had been logged, and the sealed log directory was empty). The re-audit read only \texttt{src/program.py} and \texttt{program\_spec.toml}, ran once in a fresh reviewer context with a prompt that changed only the scope and did not mention search scores, the first verdict or the dispute, and was binding: a FAIL would have made the outcome finally invalid, with no further review. It returned PASS for all three items (20:00). The first FAIL verdict and the invalid marker are preserved, renamed as superseded, not deleted. The sealed run was then released under the delegated authorisation of the person responsible for the study.
+
+\emph{(ii) Isolation was replaced by source review.} The search reports remained in the candidate directory, which the sealed sandbox mounts in full, because the evaluator verifies the directory's tree digest and refuses to run if files are removed. Instead of mount-level isolation, the re-audit checked every read path. The program performs no file I/O, directory listing or network access, and receives data only as in-memory request payloads.
+
+Thus the \emph{audit} was performed twice, whereas the \emph{sealed evaluation} ran exactly once (21:14--21:43); its first and only metrics are the results reported in the main text. The re-audit is a procedural correction agreed after the fact, not a re-audit right granted by the preregistration, and readers should weigh the result with this in mind.
+
+\subsection{Code, artefacts and hashes}
+\label{sec:si_repro}
+
+All artefacts below are kept in the study's run archive; they have not yet been deposited in a public repository. Paths are relative to the archive root: the run directory is written \texttt{RUN/} and the pipeline log directory \texttt{LOG/}. Hashes are SHA-256 of the file bytes unless marked as a tree digest.
+
+\begin{itemize}\setlength{\itemsep}{1pt}\small
+\item \textbf{Frozen program source.} \path{RUN/investigation/ideas/05_sub_window_crop_ensemble_for_2_s_windows/program_1/src/program.py}\\ \texttt{\scriptsize 6446164aac7ee6f7ff30cea9fea229e27d9f78378965b48b0b5babef15020c15}
+\item \textbf{Program spec} \path{RUN/investigation/ideas/05_sub_window_crop_ensemble_for_2_s_windows/program_1/program_spec.toml} (in \texttt{program\_1/}, not in \texttt{src/}).\\ \texttt{\scriptsize aae86f2acc2b5e9b040a712ed1c18ffc75809ba8f373f578c068d01faad3eb3c}
+\item \textbf{Candidate directory, evaluator tree digest.} Recomputed on the directory above with the evaluator's own tree-digest function; identical to \texttt{program\_tree\_sha256} in the sealed manifest, so the source above is the code that was executed in the sealed run.\\ \texttt{\scriptsize 4445733b4cf307747808827fcc17abf5cd4c45343a4462c49a53b4d210d1c999}\\ The audit pipeline locks the same directory under a different digest scheme (\texttt{\scriptsize 3d243e80dc22850fb41d05a2\-7531243264c91853a853e37b9a708fdb7f5a4542}); the re-audit snapshot contains byte-identical copies of \texttt{program.py} and \texttt{program\_spec.toml}.
+\item \textbf{Evaluator} \path{RUN/task/evaluate_final.py} (byte-identical to \texttt{evaluate.py}; equals \texttt{evaluator\_sha256} in the sealed manifest).\\ \texttt{\scriptsize ddfb6a7f5cd12e0366fbb95a7e3a52681cc7d3ef6381d9c90f1a22713147d1f3}
+\item \textbf{Preregistration} \path{RUN/task/preregistration.md} (identical to the copy in the task source directory).\\ \texttt{\scriptsize 8e110e372281cca0ec1bcd046c0e042776bcc0c6d300ab120341b157fbb7b4b7}
+\item \textbf{Task description and contract} \path{RUN/task/task.md}, \path{RUN/task/task_contract.json}.\\ \texttt{\scriptsize b1a848ea63884cf0f7f7d0628db4e61c7088b9cbd5ec85c91f2823478fc23770}\\ \texttt{\scriptsize c229a449dd460ccca5416163c100614b4c9d95cd3075e5019e96f8783853b99d}\\ Task tree digest recorded in the sealed manifest:\\ \texttt{\scriptsize fa8231abb2e2030889427fc34f12ff1930f1a6ca7a62700f75338c526846cbc7}
+\item \textbf{Dependencies} \path{RUN/task/requirements.txt}; versions used by the program: numpy 2.4.6, scipy 1.17.1, scikit-learn 1.9.1, pyriemann 0.12. Container image:\\ \texttt{\scriptsize sha256:3643e9e8bb68db4f63aed3d347b699b79ec87149f16093bc7e8f93e7a65d43ea}\\ requirements file: \texttt{\scriptsize 7e320d32689429db28f83a0b672d18fb002a29e62ec8cad4f1f22a741ea1bca0}
+\item \textbf{Sealed manifest and metrics} \path{RUN/final_evaluation/final_manifest.json}, \path{RUN/final_evaluation/results/metrics.json}.\\ \texttt{\scriptsize bd9855b688421488afff6142dfb4886ff959a47ebf36682ad38e1ed9040ec3ca}\\ \texttt{\scriptsize f02f4525da74d508c213a151ac7513f40bd803847e0c681a6b4fa693d61ee3be}\\ Results tree digest recorded in the manifest:\\ \texttt{\scriptsize e9485b1e91ad8ad4709dcd5f282b7abe761fb60aa73a23bf218eab4f076a31fd}
+\item \textbf{Audit records.} First audit verdict (FAIL, preserved) \path{LOG/codex-review/FAIL.first-audit-20261030T200224Z.md}:\\ \texttt{\scriptsize 59b0c0f653791b75978daf31c24b0d774ab3baff68623d23fb0942782f65d124}. Re-audit certificate \path{LOG/codex-review/PASS.json}:\\ \texttt{\scriptsize 305f8f15fa23b9c7f7b973bedb5da3d28012f0f535dfbaf2bfd0762ca3601bd0}. Re-audit prompt, reviewer log and verdict: \path{LOG/codex-review/snap-reaudit-20261030-200056/}. Deviation record with the three independent decisions and the pre-fixed re-audit rules: the study's coordination note of 2026-10-30 on the pre-seal audit decision and deviations (in Chinese; \path{NOTES/2026-10-30-*.md}, where \texttt{NOTES/} is the study's notes directory in the archive).
+\end{itemize}
+
+\subsection{Method statements mapped to the frozen source}
+\label{sec:si_impl}
+
+Table~\ref{tab:si_code} maps each method statement of Section~\ref{sec:method} to the lines of the frozen \texttt{program.py} (hash above) that implement it.
+
+\begin{table}[h]
+\centering
+\caption{Method statements and their implementation in the frozen \texttt{program.py}.}
+\label{tab:si_code}
+\vspace{3pt}
+\footnotesize
+\begin{tabular}{p{0.62\textwidth}l}
+\toprule
+Statement & \texttt{program.py} lines \\
+\midrule
+Bands 4--8, 8--13, 13--30\,Hz; Butterworth, order parameter 4, second-order sections & 43, 132 \\
+Forward--backward (zero-phase) filtering along time, each window on its own & 64--73 \\
+OAS shrinkage covariance (vectorised, scikit-learn formula) & 48--61 \\
+Per-view, per-session rest Riemannian mean; whitening of training covariances & 147--152 \\
+Test whitening and tangent projection folded into one matrix per view & 159, 182 \\
+Broadband tangent reference: Riemannian mean (as in RS re-centering) & 153--154 \\
+Band-view tangent reference: log-Euclidean mean & 95--99, 155--156 \\
+Upper-triangle tangent vector, off-diagonals weighted by $\sqrt2$ & 85--92 \\
+Logistic regression $C_{\text{reg}}=1$; row-span solution when $n<d$ & 102--115 \\
+Head switch on window length only (joint head if window $<1$\,s) & 139 \\
+Joint head on concatenated views (bb, $\theta$, $\alpha$, $\beta$) & 171--174, 209--210 \\
+Per-view experts, mean of log-probabilities & 176, 211--216 \\
+$K=\text{window}/0.5$ crops from each full-length filtered view & 76--82, 142, 146--149 \\
+Crops whitened by own session's rest-crop mean; log-Euclidean tangent reference & 162--168 \\
+Joint crop model, labels repeated per crop & 179 \\
+Test crop log-probabilities averaged; fusion $\mathrm{softmax}(0.5\,\ell_{\text{long}}+0.5\,\ell_{\text{sub}})$ & 217--223 \\
+Prediction reads the fitted state only and writes nothing & 204--224 \\
+Imports limited to os (thread settings only), base64, warnings, numpy, scipy, scikit-learn, pyriemann; no file, directory or network access & 30--39, 65, 104, 126--129 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The band-pass filters are designed with order parameter 4 as second-order sections and applied forward and backward (zero-phase); the OAS covariance is a vectorised implementation of the same shrinkage formula as scikit-learn's OAS estimator. At test time, whitening and tangent projection combine into one fixed matrix per view, $P^{(v)}=G^{(v)-1/2}(\bar R^{(v)}_{\text{test}})^{-1/2}$. When a view has fewer training windows $n$ than features $d$, the logistic regression is solved in the row span of the feature matrix (an exact reparameterisation by the representer theorem). The crop model multiplies the number of training rows by $K$ at the dimensionality of a 0.5\,s view. Fusion weights are fixed at 0.5/0.5, no hyperparameter is tuned per subject, and nothing in the source depends on the subject, a random seed or the test order. The program also pins numerical libraries to one thread (lines 30--33) for runtime reasons. The RS re-centering baseline (OAS covariances, rest Riemannian means, a tangent space at the Riemannian mean of the whitened training covariances, logistic regression with $C_{\text{reg}}=1$) is computed by the evaluator with its own code. It shares the broadband branch of \bwrsr{} but equals \bwrsr{} only with both the band views and the 2\,s crop branch switched off.
+
+\subsection{Protocol and validity checks}
+\label{sec:si_protocol}
+
+The task's preregistered protocol specifies that each evaluator reads only its own subject plane and checks at startup that the two planes share no files or epochs. The pre-run source audit, its repetition and the replacement of mount isolation by source review are described in Section~\ref{sec:design}. The recorded sealed evaluation has status ``completed'' and outcome ``qualified'' (positive), which is not the invalid outcome. All 48 episodes completed, the maximum probability difference between the two test orders was 0, and the decoder used 1711\,s of the 3480\,s budget. % @evidence[[paper_data.json#final.qualification.status]] @evidence[[paper_data.json#final.qualification.outcome]] @evidence[[paper_data.json#final.qualification.correct]] @evidence[[paper_data.json#final.metric.n_subjects]] @evidence[[analysis/derived_stats.json#sealed.evaluator]]
+Per episode the test set contains 447 windows of 2\,s or 1788 windows of 0.5\,s, balanced across the three classes (149 per class at 2\,s, 596 per class at 0.5\,s). % @evidence[[analysis/derived_stats.json#sealed.test_windows_per_class]]
+
+\subsection{EMG control 1 and block-permutation diagnostics}
+\label{sec:si_emg}
+
+EMG control~1 uses the log-variance of 25--40\,Hz band-passed signals on the eight temporal channels, standardised, with a logistic regression. It is aligned like each evaluator line: no centring, centring by the rest mean, or centring by the test-task mean. Window-averaged over the main condition, it reaches 0.466, 0.495 and 0.540. % @evidence[[paper_data.json#final.metric.emg_rs]]
+The task's analysis plan names the RS-aligned proxy as the comparator for \bwrsr, because \bwrsr{} uses the same information as RS re-centering, and gives this control no veto.
+
+The block-permutation rank evaluates balanced accuracy under all six assignments of the three class labels to the three test blocks. Rank~1 means the true assignment is strictly best. Counts of rank-1 episodes out of 48: \bwrsr{} 22, RS re-centering 18, no alignment 10, transductive 33. Class-recall collapse counts by condition: \bwrsr{} 14 (main) and 14 (control~2) of 24; RS re-centering 16 and 18; no alignment 18 and 18; transductive 3 and 3. % @evidence[[analysis/derived_stats.json#sealed.block_perm_rank1_count]] @evidence[[analysis/derived_stats.json#sealed.collapse_count_by_condition]]
+
+\subsection{LLM Usage}
+\label{sec:si_llm}
+
+Large language model (LLM) agents were used extensively in this work. They proposed, implemented and evaluated the decoder configurations on the search subjects. They selected the configuration with the largest worst-condition gain for the sealed run. They wrote the analysis and plotting scripts and drafted this manuscript, including the figures and tables. The pre-run source audit and its repetition were carried out by LLM code reviewers, and the decision to repeat it was taken by three LLM reviewers from different vendors under authorisation delegated by the person responsible for the study (Section~\ref{sec:design}). This revision of the manuscript was also made by an LLM agent, following an external LLM review. The task definition, the preregistered analysis plan (endpoint, decision rule, SESOI and subject split), the evaluator and the sealed-plane protocol were given by the task specification and were not authored by the LLM agents. All numbers in the paper are computed from the recorded evaluation outputs.
+
+\end{document}

@@ -1,0 +1,1684 @@
+{
+ "schema_version": 1,
+ "canonical_task": {
+  "path": "task.md",
+  "sha256": "b1a848ea63884cf0f7f7d0628db4e61c7088b9cbd5ec85c91f2823478fc23770"
+ },
+ "method": {
+  "class": "eeg-cross-session-decoding",
+  "description": "Online session alignment for cross-session 3-class EEG workload decoding on Hinss2021 using only the new session's pre-task resting state; a method must beat resting-state re-centering in the main condition and in EMG control 2"
+ },
+ "candidate": {
+  "interface": "python_rpc_v1:handle",
+  "editable_paths": [
+   "program_0/src"
+  ]
+ },
+ "evaluators": {
+  "search": "evaluate.py",
+  "final": "evaluate_final.py"
+ },
+ "resources": {
+  "search_root": "resources/search",
+  "final_root": "resources/final",
+  "public_artifact_bundle": null
+ },
+ "data": {
+  "search_roles": [
+   "search_subjects"
+  ],
+  "final_roles": [
+   "final_subjects"
+  ]
+ },
+ "metrics": {
+  "search": [
+   {
+    "name": "combined_score",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "delta_main",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "delta_ctrl2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "cand_main",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "cand_main_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "cand_main_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "plain_main",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "plain_main_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "plain_main_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "rs_main",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "rs_main_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "rs_main_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "trans_main",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "trans_main_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "trans_main_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "cand_ctrl2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "cand_ctrl2_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "cand_ctrl2_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "plain_ctrl2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "plain_ctrl2_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "plain_ctrl2_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "rs_ctrl2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "rs_ctrl2_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "rs_ctrl2_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "trans_ctrl2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "trans_ctrl2_w05",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "trans_ctrl2_w2",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "emg_plain",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "emg_rs",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "emg_trans",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "consistency_max_abs_diff",
+    "data_role": "search_subjects"
+   },
+   {
+    "name": "n_subjects",
+    "data_role": "search_subjects"
+   }
+  ],
+  "final": [
+   {
+    "name": "combined_score",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "delta_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "delta_ctrl2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "cand_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "cand_main_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "cand_main_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "plain_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "plain_main_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "plain_main_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "rs_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "rs_main_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "rs_main_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "trans_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "trans_main_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "trans_main_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "cand_ctrl2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "cand_ctrl2_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "cand_ctrl2_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "plain_ctrl2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "plain_ctrl2_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "plain_ctrl2_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "rs_ctrl2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "rs_ctrl2_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "rs_ctrl2_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "trans_ctrl2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "trans_ctrl2_w05",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "trans_ctrl2_w2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "emg_plain",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "emg_rs",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "emg_trans",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "consistency_max_abs_diff",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "n_subjects",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "verdict_code",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "p_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "p_ctrl2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "ub_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "ub_ctrl2",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "signflip_p_main",
+    "data_role": "final_subjects"
+   },
+   {
+    "name": "signflip_p_ctrl2",
+    "data_role": "final_subjects"
+   }
+  ]
+ },
+ "upstream": [],
+ "provenance": {
+  "dependencies": [
+   {
+    "name": "numpy",
+    "version": "2.4.6"
+   },
+   {
+    "name": "scipy",
+    "version": "1.17.1"
+   },
+   {
+    "name": "scikit-learn",
+    "version": "1.9.1"
+   },
+   {
+    "name": "joblib",
+    "version": "1.6.0"
+   },
+   {
+    "name": "cloudpickle",
+    "version": "3.1.2"
+   },
+   {
+    "name": "threadpoolctl",
+    "version": "3.7.0"
+   },
+   {
+    "name": "narwhals",
+    "version": "2.27.1"
+   },
+   {
+    "name": "pyriemann",
+    "version": "0.12"
+   },
+   {
+    "name": "array-api-compat",
+    "version": "1.15.0"
+   },
+   {
+    "name": "array-api-extra",
+    "version": "0.11.4"
+   },
+   {
+    "name": "matplotlib",
+    "version": "3.11.2"
+   },
+   {
+    "name": "contourpy",
+    "version": "1.3.3"
+   },
+   {
+    "name": "cycler",
+    "version": "0.12.1"
+   },
+   {
+    "name": "fonttools",
+    "version": "4.67.0"
+   },
+   {
+    "name": "kiwisolver",
+    "version": "1.5.1"
+   },
+   {
+    "name": "pillow",
+    "version": "13.0.0"
+   },
+   {
+    "name": "pyparsing",
+    "version": "3.3.3"
+   },
+   {
+    "name": "python-dateutil",
+    "version": "2.9.0.post0"
+   },
+   {
+    "name": "six",
+    "version": "1.17.0"
+   },
+   {
+    "name": "packaging",
+    "version": "26.3"
+   },
+   {
+    "name": "mne",
+    "version": "1.13.2"
+   },
+   {
+    "name": "decorator",
+    "version": "5.3.1"
+   },
+   {
+    "name": "jinja2",
+    "version": "3.1.6"
+   },
+   {
+    "name": "markupsafe",
+    "version": "3.0.4"
+   },
+   {
+    "name": "lazy-loader",
+    "version": "0.6"
+   },
+   {
+    "name": "pooch",
+    "version": "1.9.0"
+   },
+   {
+    "name": "platformdirs",
+    "version": "4.13.5"
+   },
+   {
+    "name": "requests",
+    "version": "2.34.2"
+   },
+   {
+    "name": "charset-normalizer",
+    "version": "3.5.2"
+   },
+   {
+    "name": "idna",
+    "version": "3.20"
+   },
+   {
+    "name": "urllib3",
+    "version": "2.8.0"
+   },
+   {
+    "name": "certifi",
+    "version": "2026.10.19"
+   },
+   {
+    "name": "tqdm",
+    "version": "4.70.1"
+   },
+   {
+    "name": "pymatreader",
+    "version": "1.3.2"
+   },
+   {
+    "name": "h5py",
+    "version": "3.16.0"
+   },
+   {
+    "name": "xmltodict",
+    "version": "1.0.4"
+   }
+  ],
+  "artifacts": [
+   {
+    "role": "preregistration",
+    "path": "preregistration.md",
+    "sha256": "8e110e372281cca0ec1bcd046c0e042776bcc0c6d300ab120341b157fbb7b4b7",
+    "source": "handwritten"
+   },
+   {
+    "role": "search_evaluator",
+    "path": "evaluate.py",
+    "sha256": "ddfb6a7f5cd12e0366fbb95a7e3a52681cc7d3ef6381d9c90f1a22713147d1f3",
+    "source": "handwritten"
+   },
+   {
+    "role": "final_evaluator",
+    "path": "evaluate_final.py",
+    "sha256": "ddfb6a7f5cd12e0366fbb95a7e3a52681cc7d3ef6381d9c90f1a22713147d1f3",
+    "source": "handwritten; byte-identical copy of evaluate.py"
+   },
+   {
+    "role": "capture",
+    "path": "capture.py",
+    "sha256": "cc7a660d33180d61479bbf0df59fae815d0119dd19d9e5290e0d2126096804d5",
+    "source": "examples/circpack/capture.py"
+   },
+   {
+    "role": "baseline",
+    "path": "program_0/src/program.py",
+    "sha256": "602b12631659701635957049be4f2b822d73580ac212d639e6236e9764e67bc6",
+    "source": "handwritten; rs_recenter line"
+   },
+   {
+    "role": "dependencies",
+    "path": "requirements.txt",
+    "sha256": "7e320d32689429db28f83a0b672d18fb002a29e62ec8cad4f1f22a741ea1bca0",
+    "source": "handwritten; versions of the step-1 environment"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/manifest.json",
+    "sha256": "7f0165049386bea046188f4694f07bfcf3425b1b44d9d379b31f623d671b23dd",
+    "source": "derived by tools/build_manifests.py"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S1/alldata_sbj01_sess1_MATBdiff.set",
+    "sha256": "181d56bb27139456e76c3292cf0165793c80510b8f897e477123ec9d5a0b4f11",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S1/alldata_sbj01_sess1_MATBeasy.set",
+    "sha256": "8ad55746212c988f869ef746461acef6e4ac389a071c44cfb8f5c05f951f37a9",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S1/alldata_sbj01_sess1_MATBmed.set",
+    "sha256": "a2a9ebd5e2231cfbd2c8db49b74a4bdb5e51fc7c21cfd27814685d40169fced1",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S1/alldata_sbj01_sess1_RS.set",
+    "sha256": "b6fe394f6609c513fb194c538a75ded923be21d2631f4fd8ff87e6261d00d095",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S2/alldata_sbj01_sess2_MATBdiff.set",
+    "sha256": "1dab0cc000e0ab9b7f6271c22b50592a5f866ae977ddf14f0d23b2f4edcb56ca",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S2/alldata_sbj01_sess2_MATBeasy.set",
+    "sha256": "ef979df50be5e3319ea75ff0899104b81198ec65ce4f4d2058f56b667df8822c",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S2/alldata_sbj01_sess2_MATBmed.set",
+    "sha256": "10cfc9d4b5c090bc518248027b073bd2e8c6bc7a49e9ba9c6d7cf15fc2cfac08",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P01/S2/alldata_sbj01_sess2_RS.set",
+    "sha256": "3ccd42e4f266756eaf5d587888569c0251002e665d772190d0c224ae1ddde0c1",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S1/alldata_sbj02_sess1_MATBdiff.set",
+    "sha256": "fe69516d28a880a5f42ccbdcbffb45be1a787e303d7daf6b6e227acbac59ec2a",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S1/alldata_sbj02_sess1_MATBeasy.set",
+    "sha256": "438531fd9507d81f57b5a09218ca29cc992bc8aa54894b12cfbe311880262380",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S1/alldata_sbj02_sess1_MATBmed.set",
+    "sha256": "bd5425e3c43e34d569bfc2d82698fc59c8ec0bf54fe02b985166267f8f7f5e80",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S1/alldata_sbj02_sess1_RS.set",
+    "sha256": "8a6f8e88a11bcb44edda7cfc7692e3702bff2e32343001e9512efd2e105300c9",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S2/alldata_sbj02_sess2_MATBdiff.set",
+    "sha256": "1ac244ff9f929d26c71e528d109eed7d651129b200aab80d26e755eb53c3746d",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S2/alldata_sbj02_sess2_MATBeasy.set",
+    "sha256": "0f39d9bb37b6a7764420166f4c2a30011545ff28eacc2c49fb936314e33bcd15",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S2/alldata_sbj02_sess2_MATBmed.set",
+    "sha256": "ad3bf9f090e88c9574eeb23c7b9044054833ab4e77fea83652b0af5e823c3a75",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P02/S2/alldata_sbj02_sess2_RS.set",
+    "sha256": "a6b18556a85461515c1dfe88984830bb22f433e4fd3e1dccaeec3ad11091800a",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S1/alldata_sbj03_sess1_MATBdiff.set",
+    "sha256": "767d4100aea42706a53a8ab3dd8a5c7933cb11aa4ba96d524b21247d7a9f4f8e",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S1/alldata_sbj03_sess1_MATBeasy.set",
+    "sha256": "ec30876636a24da0f5b381255810d338384b443a18efcde849c330b7aae36431",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S1/alldata_sbj03_sess1_MATBmed.set",
+    "sha256": "a6404f82283af8bd397fa596a784cffa2695f23fb71316fb8004ec4e78b7d5c5",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S1/alldata_sbj03_sess1_RS.set",
+    "sha256": "16bb9ec68dbedb0312e1a1b245cbf8734e20254944af3864c2150eeacd0674d5",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S2/alldata_sbj03_sess2_MATBdiff.set",
+    "sha256": "62520bff558ab1f39c90591cd2f974d7696a59100c5b695b4d889168b822e091",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S2/alldata_sbj03_sess2_MATBeasy.set",
+    "sha256": "0bcd7f593a9544bffe7350866a6a4511396593bb6a6321cf8301489ec239d6ca",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S2/alldata_sbj03_sess2_MATBmed.set",
+    "sha256": "3c6b0bc4aa16f5797f8ac5aa042affbc12e43999047f23296ae3cc1a2792b235",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P03/S2/alldata_sbj03_sess2_RS.set",
+    "sha256": "cc1b220e52084218d45c1ae6832dc26a14030a615c52790d14a195c46269a20d",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S1/alldata_sbj04_sess1_MATBdiff.set",
+    "sha256": "81e1738b4b7f752b0a2be07bcf9fe715870dd84510a4fb4407e9e94a57874463",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S1/alldata_sbj04_sess1_MATBeasy.set",
+    "sha256": "e9817aba4c59fdcdc9a1ab47113818e19703e30cfbe6b03f13eb7e3e12a370e6",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S1/alldata_sbj04_sess1_MATBmed.set",
+    "sha256": "6ac440b2989bd488b0159656740adee64f14c9a096de207e73564e3dd5367f77",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S1/alldata_sbj04_sess1_RS.set",
+    "sha256": "a98ddbe9ebd844bced3f6e20de209a19394d499be1511a1e2494bac447de9462",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S2/alldata_sbj04_sess2_MATBdiff.set",
+    "sha256": "2111b670312f33f8fcb014e9c35e321056958d6ff24e905c74a515207d72e3e9",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S2/alldata_sbj04_sess2_MATBeasy.set",
+    "sha256": "ebfd41c67b5fca2ab558bbfbd1451f764838d07c2ed31c26bf99c12fa2c45309",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S2/alldata_sbj04_sess2_MATBmed.set",
+    "sha256": "706804cbf01725941e7599e1d17cfc57daf576b3594a5fd18d993591fccb04c1",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P04/S2/alldata_sbj04_sess2_RS.set",
+    "sha256": "7c4820bff636dd7b7d5883b9754f9f37505ce53f8960ec33f2d39c244c098d4a",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S1/alldata_sbj07_sess1_MATBdiff.set",
+    "sha256": "0c382c2434df6561a1664a0d555e746d533574a97eb04851d755149c79f7ccee",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S1/alldata_sbj07_sess1_MATBeasy.set",
+    "sha256": "6b0664e21a8454a5697eaccf234ec288b04ecb5573be1a2c514e73f16d6b19eb",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S1/alldata_sbj07_sess1_MATBmed.set",
+    "sha256": "80112464a3aa21a2b6db69e370f3b55b081b7e1676dbf6dc859756e8052bc1b2",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S1/alldata_sbj07_sess1_RS.set",
+    "sha256": "b66b4d8dc2af78033efb2855d7d4d8bc2487d0f85d54dcbe531c212782aa6fa6",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S2/alldata_sbj07_sess2_MATBdiff.set",
+    "sha256": "d0773fdcb6a28a30661a2b3106b23191478a5977f970e89a9a3c688199ea7549",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S2/alldata_sbj07_sess2_MATBeasy.set",
+    "sha256": "60f47abcbff5c6acc8ab87dfd82341e57dc07397abfae6e7acecf8d7e2c0d504",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S2/alldata_sbj07_sess2_MATBmed.set",
+    "sha256": "3706d7454142003ab1e9039a7a420d9044fe893c116d92f6d05abf060798e83f",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P07/S2/alldata_sbj07_sess2_RS.set",
+    "sha256": "86aaf4e2fb77f519ad69b47e6421f6cd9f3fd6d4ef8fb1d9de27d42c0796027c",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S1/alldata_sbj10_sess1_MATBdiff.set",
+    "sha256": "8d3ab0a9a8fd92500e47c937cec37820d6530b98bf2740702e01e8a645ec79bf",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S1/alldata_sbj10_sess1_MATBeasy.set",
+    "sha256": "a73091af9589b60ff5300de4341a602896c93c343eb34f0078f79822dff3cbcb",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S1/alldata_sbj10_sess1_MATBmed.set",
+    "sha256": "b63b98a2e38ad8e3bbb4427b05c4fa3a0179632e1a482433084e4bc013e1f1a4",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S1/alldata_sbj10_sess1_RS.set",
+    "sha256": "76a6a7afc2a41d21bd333d361207127204fcd6a5057aeca7166eba95cf040563",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S2/alldata_sbj10_sess2_MATBdiff.set",
+    "sha256": "464734a089998d2c73c6504d906fac50b9c95f468b121b1ab5d4eed1a82c75a4",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S2/alldata_sbj10_sess2_MATBeasy.set",
+    "sha256": "fd182125c8fc4726d44d5d3b3eea1817778b8a13a6d9922e2eafb7861eaf5e89",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S2/alldata_sbj10_sess2_MATBmed.set",
+    "sha256": "ec904faca9d38e567824730cde605738aa955c2b4424ba8bd7594d6e17825944",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P10/S2/alldata_sbj10_sess2_RS.set",
+    "sha256": "a0843d770591acc2040bff2d28ce130d8f031b2eb882352f109ee08861dc3654",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S1/alldata_sbj12_sess1_MATBdiff.set",
+    "sha256": "34a1ef642d89817c527dc702dc15bc93257c89189504c8ee38a4862c2fcaeb69",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S1/alldata_sbj12_sess1_MATBeasy.set",
+    "sha256": "7da810d6cbbcbcfb1b86e9c1dda0c812cdb3c8ae4b06ad464d3ca48efc47c205",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S1/alldata_sbj12_sess1_MATBmed.set",
+    "sha256": "49267c1413f2a0450372ebc1cc0d4e16d393fad92dd8760d35cfcd14ddc3d5f4",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S1/alldata_sbj12_sess1_RS.set",
+    "sha256": "d617478fb136e6af9cec20bcd10050ab29668781b374b9066d4313338e813fdd",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S2/alldata_sbj12_sess2_MATBdiff.set",
+    "sha256": "3e8bf2fc7a52ea49206b3b7b4c966df337f9b3bc06577d413754f07059639053",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S2/alldata_sbj12_sess2_MATBeasy.set",
+    "sha256": "c95927c22cb0def0e594116eb773da7479f27fa9b8f06ba55f187260f97b5586",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S2/alldata_sbj12_sess2_MATBmed.set",
+    "sha256": "f82cf97bf846d1138d2d06cc82b70987e15b0fbb80a0d915a2ceae744926351d",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P12/S2/alldata_sbj12_sess2_RS.set",
+    "sha256": "b4326106e764c1daeb13de2b73c256a8f86bfed789ad8e8403deef6eb99f69d1",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S1/alldata_sbj13_sess1_MATBdiff.set",
+    "sha256": "1b681278e65a5283eb5834d6c389a62443502ad9be09b552142cba271c8420ed",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S1/alldata_sbj13_sess1_MATBeasy.set",
+    "sha256": "1172bee13f2535712175453bd1c427a4e23d3541119433e9425824c313fd1981",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S1/alldata_sbj13_sess1_MATBmed.set",
+    "sha256": "cea0d1559d441e17d6d3c17e2155ca632e6c99a98f8ef394f5ef3f69602b41fe",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S1/alldata_sbj13_sess1_RS.set",
+    "sha256": "e322be39b0ba2047ded354027b759667db5335d1fc30329e31527dba979d28a0",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S2/alldata_sbj13_sess2_MATBdiff.set",
+    "sha256": "ad95ceacee894d8dc402651c248c2f2844f2ab99b1bdfd5717f1d689673ad274",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S2/alldata_sbj13_sess2_MATBeasy.set",
+    "sha256": "41a50d5c0535ddbe842799b50be4a67ac3e6d1bfbb94c259a6b19b1a1fbd2c7a",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S2/alldata_sbj13_sess2_MATBmed.set",
+    "sha256": "d6d5bcd9f583139564703e5f5f402dffbda40676f44b640e4e4d80c72e93ba28",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P13/S2/alldata_sbj13_sess2_RS.set",
+    "sha256": "5ff3f49de2f70dda4b7584a4308bbee58704bcab6dbc77f5a8450e876e935bb7",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S1/alldata_sbj14_sess1_MATBdiff.set",
+    "sha256": "4a35ff15069e994644d58647372fe92c6becc8cc1ed378f664ab697c192e2d93",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S1/alldata_sbj14_sess1_MATBeasy.set",
+    "sha256": "bb0b6027bcbd25050d9045f9f0a1e7a1d1932d0ba94b60425dda2379cfdedf15",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S1/alldata_sbj14_sess1_MATBmed.set",
+    "sha256": "9a7e3aed514f0eb262a75da3265028593cd8601552380997ff597e6aad6e01c6",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S1/alldata_sbj14_sess1_RS.set",
+    "sha256": "e59c9b17bd9ae01d1a6659fbe0e88dc688547c49f871b781066a840355b09136",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S2/alldata_sbj14_sess2_MATBdiff.set",
+    "sha256": "3819c62a0f3e8f0164be7db3cc6e906677c56348a63f6cb685e2aa9fea035495",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S2/alldata_sbj14_sess2_MATBeasy.set",
+    "sha256": "eb48ab451b239004bdfbed2b050d8310225beb31c8049f1be86fe0c55bc620e4",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S2/alldata_sbj14_sess2_MATBmed.set",
+    "sha256": "59fae87ce25ee76e849991a50b7c2bab943e8b1e11a6d0010f256b4a985a535d",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "search_subjects",
+    "path": "resources/search/P14/S2/alldata_sbj14_sess2_RS.set",
+    "sha256": "c71c0dd0bb663bfb9d8dd6a81414c6b184356ae886d11540c8b799079fddae75",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/manifest.json",
+    "sha256": "9cc29d3e5c57ae0900acba4f659dcd36714f9b2f0750c9f25ca0a8e3a0811619",
+    "source": "derived by tools/build_manifests.py"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S1/alldata_sbj05_sess1_MATBdiff.set",
+    "sha256": "1f072f8443c0c7f3a2100d1438e058c4c2e14e26b012cdb84a83a7ede367b97d",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S1/alldata_sbj05_sess1_MATBeasy.set",
+    "sha256": "467d44cbd5e562a17fa92c37eb2e9ea6c03710d5a034163e4409e4942574f055",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S1/alldata_sbj05_sess1_MATBmed.set",
+    "sha256": "c71333534e88f04b784680aaeb19d25bfcc4fd3f8f09d76a3377fc3f05c68569",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S1/alldata_sbj05_sess1_RS.set",
+    "sha256": "10c01d13a2839a5d47fc32667e29e8c44802190d47403a14b9d5961672879611",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S2/alldata_sbj05_sess2_MATBdiff.set",
+    "sha256": "4f464509d9f3a541264c586ab7964605bca4d71845db471b65ee810b3d71e302",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S2/alldata_sbj05_sess2_MATBeasy.set",
+    "sha256": "10f21a5931203752d37c335102fbe6e79567a48ae831d5f051a853f129ce6647",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S2/alldata_sbj05_sess2_MATBmed.set",
+    "sha256": "2b0ecf9cc9da3355a812d11b4afe7656218f33899f81e334f1d951a513e7e64b",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P05/S2/alldata_sbj05_sess2_RS.set",
+    "sha256": "d58c39820ba2d6740dc2682b27f9144d6d36bb7dea037fe530ed0d607484f74f",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S1/alldata_sbj06_sess1_MATBdiff.set",
+    "sha256": "45938d441ab6e828a5f9c25fc5a2985502f10ed3378a953f64bd2ab1dfe20449",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S1/alldata_sbj06_sess1_MATBeasy.set",
+    "sha256": "3cfd56eaaf451c5060886b85e2c9bac379356548613119e7adb6566caaeaea69",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S1/alldata_sbj06_sess1_MATBmed.set",
+    "sha256": "ea1d4258745f8efd1ce0e42517a0d87baaccd7e128e8ba370078d2556b7a6e09",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S1/alldata_sbj06_sess1_RS.set",
+    "sha256": "a1570d5079381c0bae02d04112fb95ac47a16d9dddb874852783ab22a3db30df",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S2/alldata_sbj06_sess2_MATBdiff.set",
+    "sha256": "1b2f92d7bb8a7420b624ce497f6c6f3c93d608ba3681c97df3f1f1a1884aa247",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S2/alldata_sbj06_sess2_MATBeasy.set",
+    "sha256": "253b0f760d51ef19f02edd1c374e712ff94606ca4ffd889a146303be96f076d2",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S2/alldata_sbj06_sess2_MATBmed.set",
+    "sha256": "b14e770f1aed155d5f241f8dda692547c18e50776e5d3f729afec8a5c8c85db5",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P06/S2/alldata_sbj06_sess2_RS.set",
+    "sha256": "2c2df9d1975206600ef75746aa5ac83c0f7504fe7d1bc4f84d8362b9a66067db",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S1/alldata_sbj08_sess1_MATBdiff.set",
+    "sha256": "f1944695fca151c62c2b48ed2ffb3b705f668a4c77878e64d679bd5a473f8a20",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S1/alldata_sbj08_sess1_MATBeasy.set",
+    "sha256": "c9f50f6a89a1581f9a9ddd22cf965bc591f5257dd4d083e3d8e8c4c50ae5c2c5",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S1/alldata_sbj08_sess1_MATBmed.set",
+    "sha256": "05acde76b8d70014cb40ab8635ef5dc582ee7fa4b8196705460d4fbeaedff7d1",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S1/alldata_sbj08_sess1_RS.set",
+    "sha256": "ac3ed25bf7708e4a32ac6ca82402dc8521cc0acd7aaeb4d369f8029f63f30c77",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S2/alldata_sbj08_sess2_MATBdiff.set",
+    "sha256": "a2b305eed42b51ed1b0b037863a64c0550a1de881e86b8801031b366de7773ab",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S2/alldata_sbj08_sess2_MATBeasy.set",
+    "sha256": "206002e5c6ea11e02f89a1740f3a8aac90966471de03b3e9811ee80bfa9d9536",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S2/alldata_sbj08_sess2_MATBmed.set",
+    "sha256": "0eea431998cf0e6e113d07db1de7dbd896aee71971940221f69f7636e8fa36f0",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P08/S2/alldata_sbj08_sess2_RS.set",
+    "sha256": "f56a795c9187c471ae8ee2a96f8694703559d7fe11bd0725fa02b6027739a83a",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S1/alldata_sbj09_sess1_MATBdiff.set",
+    "sha256": "4b39ea580212941eb093d02a393b7f35ceb61c3928324502d84fac5a9d38b0d7",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S1/alldata_sbj09_sess1_MATBeasy.set",
+    "sha256": "5fb3af47467880e8d1a7266d46b555a0c4e4fcf3de3f675d194a29dc4317a7a3",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S1/alldata_sbj09_sess1_MATBmed.set",
+    "sha256": "235dd02b3ac913200404cae12bc5f7994dab15f473878ca938e2b006ee81fbcf",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S1/alldata_sbj09_sess1_RS.set",
+    "sha256": "de4ca417b45bcbf158cf4a106d22fd4832f8fe7289851376f337b6079ab063e9",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S2/alldata_sbj09_sess2_MATBdiff.set",
+    "sha256": "e4db5e36fe203f1fcad0227cbf3842a900db60b16d2de28e025a4b1f1183d516",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S2/alldata_sbj09_sess2_MATBeasy.set",
+    "sha256": "da8425052211964c9cdb7a385afe165ecffe6f80ff4d2a0fb33f698bbdf0856b",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S2/alldata_sbj09_sess2_MATBmed.set",
+    "sha256": "d794d2318b77101518aa094954055258ebe4e39a6dcd7204b65d7e4d09b16f05",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P09/S2/alldata_sbj09_sess2_RS.set",
+    "sha256": "775d22354a29de1c436f2877da6db339dd5ab9d5c9b75eeb22c8da15042ae0d2",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S1/alldata_sbj11_sess1_MATBdiff.set",
+    "sha256": "29f2fab4eff5e963bcac7437545213e100f122a4290a84df40624aca3bbc6eb7",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S1/alldata_sbj11_sess1_MATBeasy.set",
+    "sha256": "c68bd3574d096212b36c1aca610c2523fb7d09f1aa8caf398833529da97c1cb9",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S1/alldata_sbj11_sess1_MATBmed.set",
+    "sha256": "76a9a6e2099799ad0cae473b8a7f2a89b2b74690dd3faa5974cbdc281713f2da",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S1/alldata_sbj11_sess1_RS.set",
+    "sha256": "42c4fbcb3226d5368b5abd81c36f968684aee750380b9b8f68d53ce12cf1cea0",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S2/alldata_sbj11_sess2_MATBdiff.set",
+    "sha256": "6b88228d87c3ac3f3cda36be63c30a71310a04318c484044f3a5448bf0178e47",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S2/alldata_sbj11_sess2_MATBeasy.set",
+    "sha256": "e9c6df06e246b2bc76a1592d4414b20ec7a8b8e380ba8fa849bdbe2c6a6ba006",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S2/alldata_sbj11_sess2_MATBmed.set",
+    "sha256": "48abdc22fb817586a449deeff0cf364990fd44c0eb77d3b5565fcdbe3cc50026",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P11/S2/alldata_sbj11_sess2_RS.set",
+    "sha256": "4444c7abe369f68eba5cabf3c199007a2ec5f34aa4e481ed8d81cc7b1f331f51",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S1/alldata_sbj15_sess1_MATBdiff.set",
+    "sha256": "5443b5051b89a0ecc5d9c4c8526ea01c24b281204b7966d83d335cf009f5a9c8",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S1/alldata_sbj15_sess1_MATBeasy.set",
+    "sha256": "2a12207a7db36974ffc6472d544653f5c471edf655d892787f6f320bd39a80a6",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S1/alldata_sbj15_sess1_MATBmed.set",
+    "sha256": "9403027bb259ca0f233cfcfbb60b2f4f578491cb8c84af3cec43db9332f72b56",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S1/alldata_sbj15_sess1_RS.set",
+    "sha256": "2bc19f1fe538a7bc5a306a6279b3728d302085b6e11ce173b6984ad9bda0107b",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S2/alldata_sbj15_sess2_MATBdiff.set",
+    "sha256": "57c081faf33dc4e183b0a5138d600e246a65a5bf74371d9b7fa359b86a42d438",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S2/alldata_sbj15_sess2_MATBeasy.set",
+    "sha256": "d6c832526fc4343524408d5f369e0387f709a680517dec8cb36866ac274a9cbe",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S2/alldata_sbj15_sess2_MATBmed.set",
+    "sha256": "b1d79efa2db8258f145228b4c77654c3524d37b1957a67949b62c1938ab2626c",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   },
+   {
+    "role": "final_subjects",
+    "path": "resources/final/P15/S2/alldata_sbj15_sess2_RS.set",
+    "sha256": "ce6bb5abbc36d1b96a3ace7e84f4c351d1baba8322ab867c41ca6657b7c89a67",
+    "source": "Zenodo 5055046 v2 (CC-BY-SA-4.0)"
+   }
+  ]
+ },
+ "compute": {
+  "search": {
+   "accelerator": "cpu",
+   "accelerator_model": "none",
+   "gpu_count": 0,
+   "evaluator_gpu_count": 0,
+   "candidate_gpu_count": 0,
+   "cpu_cores": 6,
+   "memory_gb": 5,
+   "precision": "float64",
+   "wall_clock_seconds": 3600,
+   "max_candidate_rpc_calls": 163000
+  },
+  "final": {
+   "accelerator": "cpu",
+   "accelerator_model": "none",
+   "gpu_count": 0,
+   "evaluator_gpu_count": 0,
+   "candidate_gpu_count": 0,
+   "cpu_cores": 6,
+   "memory_gb": 5,
+   "precision": "float64",
+   "wall_clock_seconds": 3600,
+   "max_candidate_rpc_calls": 109000
+  }
+ },
+ "protocol": {
+  "search_seeds": [
+   1000,
+   1001,
+   1010,
+   1011,
+   1100,
+   1101,
+   1110,
+   1111,
+   2000,
+   2001,
+   2010,
+   2011,
+   2100,
+   2101,
+   2110,
+   2111,
+   3000,
+   3001,
+   3010,
+   3011,
+   3100,
+   3101,
+   3110,
+   3111,
+   4000,
+   4001,
+   4010,
+   4011,
+   4100,
+   4101,
+   4110,
+   4111,
+   7000,
+   7001,
+   7010,
+   7011,
+   7100,
+   7101,
+   7110,
+   7111,
+   10000,
+   10001,
+   10010,
+   10011,
+   10100,
+   10101,
+   10110,
+   10111,
+   12000,
+   12001,
+   12010,
+   12011,
+   12100,
+   12101,
+   12110,
+   12111,
+   13000,
+   13001,
+   13010,
+   13011,
+   13100,
+   13101,
+   13110,
+   13111,
+   14000,
+   14001,
+   14010,
+   14011,
+   14100,
+   14101,
+   14110,
+   14111
+  ],
+  "final_seeds": [
+   5000,
+   5001,
+   5010,
+   5011,
+   5100,
+   5101,
+   5110,
+   5111,
+   6000,
+   6001,
+   6010,
+   6011,
+   6100,
+   6101,
+   6110,
+   6111,
+   8000,
+   8001,
+   8010,
+   8011,
+   8100,
+   8101,
+   8110,
+   8111,
+   9000,
+   9001,
+   9010,
+   9011,
+   9100,
+   9101,
+   9110,
+   9111,
+   11000,
+   11001,
+   11010,
+   11011,
+   11100,
+   11101,
+   11110,
+   11111,
+   15000,
+   15001,
+   15010,
+   15011,
+   15100,
+   15101,
+   15110,
+   15111
+  ],
+  "search_reset_sequence": [
+   1000,
+   1000,
+   1001,
+   1001,
+   1010,
+   1010,
+   1011,
+   1011,
+   1100,
+   1100,
+   1101,
+   1101,
+   1110,
+   1110,
+   1111,
+   1111,
+   2000,
+   2000,
+   2001,
+   2001,
+   2010,
+   2010,
+   2011,
+   2011,
+   2100,
+   2100,
+   2101,
+   2101,
+   2110,
+   2110,
+   2111,
+   2111,
+   3000,
+   3000,
+   3001,
+   3001,
+   3010,
+   3010,
+   3011,
+   3011,
+   3100,
+   3100,
+   3101,
+   3101,
+   3110,
+   3110,
+   3111,
+   3111,
+   4000,
+   4000,
+   4001,
+   4001,
+   4010,
+   4010,
+   4011,
+   4011,
+   4100,
+   4100,
+   4101,
+   4101,
+   4110,
+   4110,
+   4111,
+   4111,
+   7000,
+   7000,
+   7001,
+   7001,
+   7010,
+   7010,
+   7011,
+   7011,
+   7100,
+   7100,
+   7101,
+   7101,
+   7110,
+   7110,
+   7111,
+   7111,
+   10000,
+   10000,
+   10001,
+   10001,
+   10010,
+   10010,
+   10011,
+   10011,
+   10100,
+   10100,
+   10101,
+   10101,
+   10110,
+   10110,
+   10111,
+   10111,
+   12000,
+   12000,
+   12001,
+   12001,
+   12010,
+   12010,
+   12011,
+   12011,
+   12100,
+   12100,
+   12101,
+   12101,
+   12110,
+   12110,
+   12111,
+   12111,
+   13000,
+   13000,
+   13001,
+   13001,
+   13010,
+   13010,
+   13011,
+   13011,
+   13100,
+   13100,
+   13101,
+   13101,
+   13110,
+   13110,
+   13111,
+   13111,
+   14000,
+   14000,
+   14001,
+   14001,
+   14010,
+   14010,
+   14011,
+   14011,
+   14100,
+   14100,
+   14101,
+   14101,
+   14110,
+   14110,
+   14111,
+   14111
+  ],
+  "search_smoke_reset_sequence": [
+   1000,
+   1000
+  ],
+  "final_reset_sequence": [
+   5000,
+   5000,
+   5001,
+   5001,
+   5010,
+   5010,
+   5011,
+   5011,
+   5100,
+   5100,
+   5101,
+   5101,
+   5110,
+   5110,
+   5111,
+   5111,
+   6000,
+   6000,
+   6001,
+   6001,
+   6010,
+   6010,
+   6011,
+   6011,
+   6100,
+   6100,
+   6101,
+   6101,
+   6110,
+   6110,
+   6111,
+   6111,
+   8000,
+   8000,
+   8001,
+   8001,
+   8010,
+   8010,
+   8011,
+   8011,
+   8100,
+   8100,
+   8101,
+   8101,
+   8110,
+   8110,
+   8111,
+   8111,
+   9000,
+   9000,
+   9001,
+   9001,
+   9010,
+   9010,
+   9011,
+   9011,
+   9100,
+   9100,
+   9101,
+   9101,
+   9110,
+   9110,
+   9111,
+   9111,
+   11000,
+   11000,
+   11001,
+   11001,
+   11010,
+   11010,
+   11011,
+   11011,
+   11100,
+   11100,
+   11101,
+   11101,
+   11110,
+   11110,
+   11111,
+   11111,
+   15000,
+   15000,
+   15001,
+   15001,
+   15010,
+   15010,
+   15011,
+   15011,
+   15100,
+   15100,
+   15101,
+   15101,
+   15110,
+   15110,
+   15111,
+   15111
+  ],
+  "final_smoke_reset_sequence": [
+   5000,
+   5000
+  ],
+  "baselines": [
+   "plain_tangent_space",
+   "rs_recenter",
+   "transductive_reference"
+  ],
+  "promotion_rule": "highest_combined_score",
+  "search_proxies": [
+   {
+    "name": "search_group_nine_subjects",
+    "preserves": "byte-identical evaluator code, data processing, online enforcement, built-in lines, metrics and decision statistics",
+    "omits": "the six sealed subjects and the preregistered final verdict"
+   }
+  ]
+ },
+ "feedback": {
+  "search_visible": [
+   "combined_score, delta_main, delta_ctrl2 and every other search metric",
+   "per-episode balanced accuracy, confusion matrix, block-permutation rank and online-consistency difference for the candidate and the built-in lines; the candidate failure (type, message, episode) and run diagnostics (elapsed and candidate seconds against the 3480 s budget, episodes completed) in evaluation_evidence.json",
+   "per-subject values and search-plane statistics, rebuilt from evaluation_evidence.json by the evaluator's aggregate() (no summary.json in the results dir)"
+  ],
+  "final_sealed": [
+   "final metrics including verdict_code, one-sided p values and upper bounds",
+   "per-episode final evidence for the candidate and the built-in lines",
+   "the preregistered verdict as verdict_code in final metrics; per-subject values rebuilt from evaluation_evidence.json by aggregate() (no summary.json in the results dir)"
+  ]
+ },
+ "publication": {
+  "search_is_proxy": true,
+  "requires_final_evaluation": true,
+  "required_evidence": [
+   "Preregistered verdict computed by evaluate_final.py on the six sealed subjects",
+   "Per-subject deltas versus rs_recenter in the main condition and EMG control 2",
+   "Built-in plain, rs_recenter and transductive lines and EMG control 1 on the same episodes",
+   "Online-consistency differences for every episode (two fresh containers, two orders)",
+   "Startup content-disjointness checks of the plane's files and epochs",
+   "Wall-clock and RPC budget compliance"
+  ]
+ }
+}
