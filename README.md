@@ -1,10 +1,24 @@
 # autoresearch
 
-[简体中文](README.zh-CN.md) · [Architecture and design history](docs/architecture.md) · [EEG studies and reproducible checks](docs/2026-11-27-evidence.md)
+[简体中文](README.zh-CN.md) · [How it runs](docs/how-it-runs.md) · [Architecture and design history](docs/architecture.md) · [EEG studies and reproducible checks](docs/2026-11-27-evidence.md)
 
 I started autoresearch to ask **how far AI can take a research project on its own when given a field, resources and clear limits**. EEG and brain–computer interfaces are my testing ground. I maintain the system, set its scope and decide where to invest. The agents proposed the specific research ideas, including the algorithms tried on Hinss2021, the BCI evidence audits and the auditory-imagery study.
 
 The first milestone was to get one study all the way through. A negative or inconclusive result would count. The first formal run produced an algorithm, a held-out evaluation and a manuscript draft. It also exposed a gap between passing a test and understanding what the test established. Later iterations gave the agents responsibility for choosing questions, checking interpretations, resuming work across weeks and deciding when to stop.
+
+**What this repository is.** It is the project record: how the system evolved, what the agents proposed and checked in EEG research, which advance predictions failed, and one check anyone can recompute. The production code (about 7,700 lines of Python) is tied to my accounts, machines and project board, so it stays private. [How it runs](docs/how-it-runs.md) explains where ideas come from, how they are screened and validated, what the hourly engine checks, where I step in and which hardware is involved; [system/](system/README.md) has simplified skeletons of the main components. For how the researcher and the agents divide work and hand off day to day, see [ResearchFlow](https://github.com/Guo-lai/researchflow-open).
+
+<details>
+<summary>A few terms used below</summary>
+
+- **Ticket**: one task assigned to an agent, with an ID and the versions of the inputs it used.
+- **Advancement**: a candidate question moves from paper screening to small-sample development to a formal study, with more compute and data at each step.
+- **Freeze**: fixing the plan, code and decision criteria before any confirmatory result is seen. A needed fix, such as a broken data reader, may only be made before the confirmatory score is viewed; it is logged and the study is frozen again.
+- **Sealed evaluation / held-out data**: test data kept unseen and scored once, after the algorithm version is locked. The first real scoring on it needs separate authorization; an engineering check that only confirms the data load, without scoring, does not count.
+- **Reconciliation**: the coordinator confirms that returned work matches the original ticket and input versions before counting it as done.
+- **v3**: Sakana AI Scientist v3, the open-source research agent used in the first stage.
+
+</details>
 
 ## How the architecture evolved
 
